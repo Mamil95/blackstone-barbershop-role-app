@@ -934,3 +934,27 @@ h3 { font-size: 1.04rem; font-weight: 700; }
   .print-only-footer > div { width: 42%; text-align: center; font-size: 9pt; }
   .signature-line { margin-top: 48px; border-top: 1px solid #111827; }
 }
+
+.auth-db-badge {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+}
+
+.auth-db-badge.is-connected {
+  border-color: rgba(16, 185, 129, 0.5);
+  color: #6EE7B7;
+  background: rgba(16, 185, 129, 0.12);
+}
+
+.auth-db-badge.is-error {
+  border-color: rgba(239, 68, 68, 0.45);
+  color: #FCA5A5;
+  background: rgba(239, 68, 68, 0.12);
+}

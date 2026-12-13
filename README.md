@@ -1,30 +1,28 @@
-# Blackstone Barbershop — Customer App, Barber Partner & Laporan Penjualan
+# Blackstone Barbershop — Customer App, Barber Partner & Laporan Penjualan (TiDB Cloud + Vercel)
 
-Aplikasi web operasional **Blackstone Barbershop** dengan tampilan, palet warna (`#0F0F12`, `#1A1A1F`, `#22222A`, `#E5A93C`), dan alur login/peran yang mengikuti desain Flutter proyek utama: dimulai dari **Login** (`Pelanggan` vs `Mitra Barber`), dilanjutkan tampilan **Sidebar Responsif (Desktop)** / **Bottom Bar (Mobile)** yang terpisah per peran.
+Aplikasi web operasional **Blackstone Barbershop** dengan tampilan, palet warna (`#0F0F12`, `#1A1A1F`, `#22222A`, `#E5A93C`), dan alur peran yang mengikuti desain Flutter proyek utama: dimulai dari **Login** (`Pelanggan` vs `Mitra Barber`), dilanjutkan tampilan **Sidebar Responsif (Desktop)** / **Bottom Bar (Mobile)** yang terpisah per peran, serta terhubung secara permanen ke database cloud **TiDB Cloud (MySQL-compatible)**.
 
-## Alur & Fitur
+## Akun Demo Otomatis (`users` di TiDB Cloud)
 
-### 1. Halaman Login & Registrasi
-- Memilih peran **Pelanggan** atau **Mitra Barber**.
-- Tombol bantu **Isi otomatis akun demo** (`Pelanggan: +628123456789`, `Mitra Barber: +628119876543`, kata sandi `Blackstone123`), serta pendaftaran akun pelanggan baru.
+Saat server/API pertama kali berjalan, tabel `users`, `bookings`, dan `barber_closed_slots` dibuat otomatis beserta akun demo bawaan:
+- **Pelanggan (`user`)**: `demo.penilai@blackstone.test` / `Blackstone2026!`
+- **Mitra Barber / Admin (`admin`)**: `admin@blackstone.test` / `Blackstone2026!`
 
-### 2. Customer App (4 Menu: `Home`, `Booking`, `AI Scan`, `Profile`)
-- **Home**: info cabang Sudirman Tower, katalog layanan dengan filter kategori, serta pilihan barber.
-- **Booking & Checkout**: pilih mode `In-Store` atau `Home Service` (+Rp 25.000), pilih layanan, barber, tanggal & slot jam yang tersedia, lalu bayar (`QRIS`, `Transfer VA`, `E-Wallet`, `Tunai`, `COD`) dan terima e-receipt.
-- **AI Scan**: unggah foto lokal atau pilih bentuk wajah (`OVAL`, `SQUARE`, `ROUND`, `DIAMOND`) untuk rekomendasi gaya rambut dan penerapan langsung ke Booking.
-- **Profile**: riwayat & status pesanan milik pelanggan yang sedang login (terpisah dari data operasional toko/barber).
+## Konfigurasi Environment Variables (`.env` & Vercel)
 
-### 3. Barber Partner & Laporan Penjualan (5 Menu: `Dash`, `Jadwal`, `Job`, `Dompet & Laporan`, `Profil`)
-- **Dash**: status Online/Offline barber, ringkasan total pendapatan selesai, total job selesai, dan daftar pesanan aktif.
-- **Jadwal**: buka/tutup slot jam barber per tanggal.
-- **Job & Kasir Walk-In (POS)**: progres status pesanan pelanggan (`Konfirmasi Bayar` -> `Berangkat / Siap` -> `Tiba / Mulai Cut` -> `Selesaikan Order`) serta form catat transaksi walk-in langsung di toko.
-- **Dompet & Laporan Penjualan**:
-  - 4 KPI Ringkasan (Total Omzet Selesai, Pendapatan Bersih Barber & Toko, Volume Transaksi, Rata-Rata Nilai Order).
-  - Filter rentang tanggal cepat/custom, metode pembayaran, tipe layanan, barber, serta pencarian nama/kode.
-  - Grafik SVG Tren Omzet Harian & komposisi layanan/pembayaran.
-  - Buku Besar Transaksi Penjualan + **Export CSV (Excel)** & **Cetak / Simpan PDF** (`@media print`).
-- **Profil**: info akun barber, Reset Data Demo Awal, dan tombol Keluar.
+Salin `.env.example` menjadi `.env` untuk penggunaan lokal, atau tambahkan di **Vercel → Settings → Environment Variables**:
+- `DB_HOST` — Host cluster TiDB Cloud (mis. `gateway01.ap-southeast-1.prod.aws.tidbcloud.com`)
+- `DB_PORT` — `4000`
+- `DB_USER` — Username SQL TiDB Cloud (mis. `<prefix>.root`)
+- `DB_PASSWORD` — Password user SQL TiDB Cloud
+- `DB_NAME` — Nama database (mis. `blackstone_barbershop`)
+- `AUTH_SECRET` — Kunci acak panjang untuk token autentikasi
 
-## Menjalankan & Deploy
+## Perintah Lokal & Build
 
-Cukup sajikan folder ini sebagai static site (`vercel.json` sudah siap untuk deployment gratis 24/7 di Vercel).
+```bash
+npm install
+npm run migrate   # uji koneksi SSL TiDB Cloud & auto-init tabel + akun demo
+npm run dev       # jalankan frontend + Vercel API lokal di http://127.0.0.1:3000
+npm run build     # verifikasi seluruh file JS dan konfigurasi vercel.json
+```

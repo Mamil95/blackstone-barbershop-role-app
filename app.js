@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const STORAGE_KEY = 'blackstone_barbershop_pos_v2';
+  const AUTH_TOKEN_KEY = 'blackstone_role_token';
   const TRANSPORT_FEE = 25000;
   const PLATFORM_FEE = 2000;
   const TIME_SLOTS = ['09:00', '10:00', '11:00', '13:00', '14:00', '15:00', '16:00', '17:00', '19:00', '20:00'];
@@ -84,6 +84,55 @@
     wallet: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>'
   };
 
+  const state = {
+    dbConnected: false,
+    session: null,
+    orders: [],
+    occupiedSlots: [],
+    closedSlots: [],
+    barberOnline: true
+  };
+
+  const ui = {
+    authRole: 'customer',
+    activePanel: 'cust-home',
+    catalogCategory: 'ALL',
+    bookingSelectedServices: [1],
+    bookingSelectedTime: '11:00',
+    aiFaceShape: 'OVAL',
+    selectedHairstyle: null,
+    selectedFaceShape: null,
+    posStatusFilter: 'ALL'
+  };
+
+  function getAuthToken() {
+    try { return window.sessionStorage.getItem(AUTH_TOKEN_KEY) || ''; } catch { return ''; }
+  }
+  function setAuthToken(token) {
+    try {
+      if (token) window.sessionStorage.setItem(AUTH_TOKEN_KEY, token);
+      else window.sessionStorage.removeItem(AUTH_TOKEN_KEY);
+    } catch { /* ignore */ }
+  }
+
+  async function apiRequest(url, options = {}) {
+    const headers = { ...(options.headers || {}) };
+    if (options.body && !headers['Content-Type']) headers['Content-Type'] = 'application/json';
+    const token = getAuthToken();
+    if (token) headers.Authorization = `Bearer ${token}`;
+
+    const res = await fetch(url, { ...options, headers });
+    let data = {};
+    try { data = await res.json(); } catch { data = {}; }
+    if (!res.ok) {
+      const err = new Error(data.error || `Permintaan API gagal (${res.status})`);
+      err.status = res.status;
+      err.code = data.code;
+      throw err;
+    }
+    return data;
+  }
+
   function pad2(n) { return String(n).padStart(2, '0'); }
   function toISODate(d) { return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }
   function shiftDate(days) {
@@ -105,72 +154,10 @@
     if (digits.startsWith('62')) return '+' + digits;
     return digits;
   }
-
-  function createSeedState() {
-    const users = [
-      { name: 'Siska Amelia', phone: '+628123456789', password: 'Blackstone123', role: 'customer' },
-      { name: 'Budi Santoso', phone: '+6281311223344', password: 'Blackstone123', role: 'customer' },
-      { name: 'Marco Veratti', phone: '+628119876543', password: 'Blackstone123', role: 'barber', barberId: 1 }
-    ];
-
-    const orders = [
-      { code: 'BS-DEMO-1001', date: shiftDate(-6), time: '10:00', customerName: 'Budi Santoso', customerPhone: '+6281311223344', address: 'Cabang Sudirman Tower', notes: 'Classic side part rapi', barberId: 1, serviceIds: [1], serviceType: 'IN_STORE', paymentMethod: 'QRIS', status: 'COMPLETED', subtotal: 150000, transportFee: 0, platformFee: 2000, total: 152000 },
-      { code: 'BS-DEMO-1002', date: shiftDate(-5), time: '14:00', customerName: 'Siska Amelia', customerPhone: '+628123456789', address: 'Sudirman Residence Tower B Unit 14A', notes: 'Suami minta Executive Pompadour', barberId: 1, serviceIds: [5], serviceType: 'HOME_SERVICE', paymentMethod: 'QRIS', status: 'COMPLETED', subtotal: 225000, transportFee: 25000, platformFee: 2000, total: 252000 },
-      { code: 'BS-DEMO-1003', date: shiftDate(-4), time: '16:00', customerName: 'Kevin Wijaya', customerPhone: '+6281599887766', address: 'Cabang Sudirman Tower', notes: 'Dark espresso color', barberId: 3, serviceIds: [4], serviceType: 'IN_STORE', paymentMethod: 'BANK_TRANSFER_VA', status: 'COMPLETED', subtotal: 180000, transportFee: 0, platformFee: 2000, total: 182000 },
-      { code: 'BS-DEMO-1004', date: shiftDate(-3), time: '11:00', customerName: 'Ahmad Fauzi', customerPhone: '+6281700112233', address: 'Cabang Sudirman Tower', notes: 'Beard trim + styling', barberId: 3, serviceIds: [2, 3], serviceType: 'IN_STORE', paymentMethod: 'CASH', status: 'COMPLETED', subtotal: 85000, transportFee: 0, platformFee: 2000, total: 87000 },
-      { code: 'BS-DEMO-1005', date: shiftDate(-2), time: '15:00', customerName: 'Rizky Ramadhan', customerPhone: '+6281298765432', address: 'Cabang Sudirman Tower', notes: 'Mid skin fade', barberId: 2, serviceIds: [6], serviceType: 'IN_STORE', paymentMethod: 'EWALLET', status: 'COMPLETED', subtotal: 175000, transportFee: 0, platformFee: 2000, total: 177000 },
-      { code: 'BS-DEMO-1006', date: shiftDate(-2), time: '19:00', customerName: 'Daniel Kusuma', customerPhone: '+6281877665544', address: 'SCBD Office Suite Lt. 9', notes: 'Full grooming sebelum dinner', barberId: 1, serviceIds: [5], serviceType: 'HOME_SERVICE', paymentMethod: 'QRIS', status: 'COMPLETED', subtotal: 225000, transportFee: 25000, platformFee: 2000, total: 252000 },
-      { code: 'BS-DEMO-1007', date: shiftDate(-1), time: '13:00', customerName: 'Fajar Nugroho', customerPhone: '+6281345678912', address: 'Cabang Sudirman Tower', notes: 'Gentleman cut standar', barberId: 2, serviceIds: [1], serviceType: 'IN_STORE', paymentMethod: 'CASH', status: 'COMPLETED', subtotal: 150000, transportFee: 0, platformFee: 2000, total: 152000 },
-      { code: 'BS-DEMO-1008', date: shiftDate(-1), time: '17:00', customerName: 'Bagas Prakoso', customerPhone: '+6281122334455', address: 'Kuningan City Residence', notes: 'Haircut + beard shape', barberId: 3, serviceIds: [1, 2], serviceType: 'HOME_SERVICE', paymentMethod: 'COD', status: 'COMPLETED', subtotal: 200000, transportFee: 25000, platformFee: 2000, total: 227000 },
-      { code: 'BS-DEMO-1009', date: shiftDate(0), time: '10:00', customerName: 'Aditya Mahendra', customerPhone: '+6281266778899', address: 'Cabang Sudirman Tower', notes: 'Walk-in pagi', barberId: 1, serviceIds: [1, 3], serviceType: 'IN_STORE', paymentMethod: 'QRIS', status: 'COMPLETED', subtotal: 185000, transportFee: 0, platformFee: 2000, total: 187000 },
-      { code: 'BS-DEMO-1010', date: shiftDate(0), time: '14:00', customerName: 'Siska Amelia', customerPhone: '+628123456789', address: 'Sudirman Residence Tower B Unit 14A', notes: 'Executive Pompadour (AI Match)', barberId: 1, serviceIds: [1], serviceType: 'HOME_SERVICE', paymentMethod: 'QRIS', status: 'BARBER_ASSIGNED', subtotal: 150000, transportFee: 25000, platformFee: 2000, total: 177000 },
-      { code: 'BS-DEMO-1011', date: shiftDate(0), time: '16:00', customerName: 'Hendra Gunawan', customerPhone: '+6281511224466', address: 'Cabang Sudirman Tower', notes: 'Batal mendadak keluar kota', barberId: 1, serviceIds: [1], serviceType: 'IN_STORE', paymentMethod: 'CASH', status: 'CANCELLED', subtotal: 150000, transportFee: 0, platformFee: 2000, total: 152000 }
-    ];
-
-    return {
-      session: null,
-      users,
-      orders,
-      closedSlots: [`1|${shiftDate(0)}|19:00`],
-      barberOnline: true
-    };
+  function isAdminSession(user) {
+    const r = String(user?.role || '').toLowerCase();
+    return r === 'admin' || r === 'barber';
   }
-
-  function loadState() {
-    try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (!raw) return createSeedState();
-      const parsed = JSON.parse(raw);
-      if (!Array.isArray(parsed.orders) || !Array.isArray(parsed.users)) return createSeedState();
-      return {
-        session: parsed.session || null,
-        users: parsed.users,
-        orders: parsed.orders,
-        closedSlots: Array.isArray(parsed.closedSlots) ? parsed.closedSlots : [],
-        barberOnline: parsed.barberOnline !== false
-      };
-    } catch {
-      return createSeedState();
-    }
-  }
-
-  function saveState() {
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch { /* ignore */ }
-  }
-
-  let state = loadState();
-
-  const ui = {
-    authRole: 'customer',
-    activePanel: 'cust-home',
-    catalogCategory: 'ALL',
-    bookingSelectedServices: [1],
-    bookingSelectedTime: '11:00',
-    aiFaceShape: 'OVAL',
-    posStatusFilter: 'ALL'
-  };
 
   let toastTimer = null;
   function showToast(msg) {
@@ -183,19 +170,46 @@
 
   function getServiceById(id) { return SERVICES.find(s => s.id === Number(id)); }
   function getBarberById(id) { return BARBERS.find(b => b.id === Number(id)) || BARBERS[0]; }
-  function getServiceNames(ids) { return (ids || []).map(id => getServiceById(id)?.name).filter(Boolean).join(' + '); }
+  function getServiceNames(order) {
+    if (Array.isArray(order?.serviceIds) && order.serviceIds.length > 0) {
+      const joined = order.serviceIds.map(id => getServiceById(id)?.name).filter(Boolean).join(' + ');
+      if (joined) return joined;
+    }
+    return order?.serviceNames || '-';
+  }
 
   function isSlotUnavailable(barberId, dateStr, timeStr) {
     const key = `${barberId}|${dateStr}|${timeStr}`;
     if (state.closedSlots.includes(key)) return { blocked: true, reason: 'Tutup' };
+    if (state.occupiedSlots.includes(key)) return { blocked: true, reason: 'Terisi' };
     const booked = state.orders.some(
       o => Number(o.barberId) === Number(barberId) && o.date === dateStr && o.time === timeStr && o.status !== 'CANCELLED'
     );
     return booked ? { blocked: true, reason: 'Terisi' } : { blocked: false, reason: '' };
   }
 
-  function getNavConfigForRole(role) {
-    if (role === 'barber') {
+  function updateDbBadge(connected, text) {
+    const badge = document.getElementById('auth-db-badge');
+    badge.classList.remove('is-connected', 'is-error');
+    if (connected) {
+      badge.classList.add('is-connected');
+      badge.textContent = text || '● TiDB Cloud Terhubung';
+    } else {
+      badge.classList.add('is-error');
+      badge.textContent = text || '● TiDB Cloud Belum Dikonfigurasi';
+    }
+  }
+
+  async function refreshBookingsFromDb() {
+    if (!state.session) return;
+    const data = await apiRequest('/api/bookings');
+    state.orders = Array.isArray(data.bookings) ? data.bookings : [];
+    state.occupiedSlots = Array.isArray(data.occupiedSlots) ? data.occupiedSlots : [];
+    state.closedSlots = Array.isArray(data.closedSlots) ? data.closedSlots : [];
+  }
+
+  function getNavConfigForSession(user) {
+    if (isAdminSession(user)) {
       const activeCount = state.orders.filter(o => o.status !== 'COMPLETED' && o.status !== 'CANCELLED').length;
       return [
         { id: 'barber-dash', label: 'Dash', icon: 'dash' },
@@ -236,13 +250,13 @@
     authView.hidden = true;
     appShell.hidden = false;
 
-    const role = state.session.role;
-    document.getElementById('sidebar-role-label').textContent = role === 'barber' ? 'BARBER PARTNER' : 'CUSTOMER APP';
-    document.getElementById('mobile-header-title').textContent = role === 'barber' ? 'Blackstone Barber' : 'Blackstone Customer';
+    const isAdmin = isAdminSession(state.session);
+    document.getElementById('sidebar-role-label').textContent = isAdmin ? 'BARBER PARTNER' : 'CUSTOMER APP';
+    document.getElementById('mobile-header-title').textContent = isAdmin ? 'Blackstone Barber' : 'Blackstone Customer';
     document.getElementById('sidebar-user-name').textContent = state.session.name;
-    document.getElementById('sidebar-user-phone').textContent = state.session.phone;
+    document.getElementById('sidebar-user-phone').textContent = state.session.email || state.session.phone;
 
-    const navItems = getNavConfigForRole(role);
+    const navItems = getNavConfigForSession(state.session);
     if (!navItems.some(n => n.id === ui.activePanel)) {
       ui.activePanel = navItems[0].id;
     }
@@ -301,9 +315,9 @@
   function renderBookingForm() {
     const custNameEl = document.getElementById('cust-name');
     const custPhoneEl = document.getElementById('cust-phone');
-    if (state.session?.role === 'customer') {
+    if (state.session && !isAdminSession(state.session)) {
       if (!custNameEl.value) custNameEl.value = state.session.name;
-      if (!custPhoneEl.value) custPhoneEl.value = state.session.phone;
+      if (!custPhoneEl.value && state.session.phone) custPhoneEl.value = state.session.phone;
     }
 
     document.getElementById('booking-service-checklist').innerHTML = SERVICES.map(s => {
@@ -394,13 +408,9 @@
     const initials = user.name.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
     document.getElementById('cust-profile-initials').textContent = initials || 'CU';
     document.getElementById('cust-profile-name').textContent = user.name;
-    document.getElementById('cust-profile-phone').textContent = `${user.phone} · Akun Pelanggan`;
+    document.getElementById('cust-profile-phone').textContent = `${user.email || ''} · ${user.phone || '-'} · Akun Pelanggan`;
 
-    const myPhone = normalizePhone(user.phone);
-    const myOrders = state.orders
-      .filter(o => normalizePhone(o.customerPhone) === myPhone || o.customerName.toLowerCase() === user.name.toLowerCase())
-      .sort((a, b) => (b.date + b.time + b.code).localeCompare(a.date + a.time + a.code));
-
+    const myOrders = [...state.orders].sort((a, b) => (b.date + b.time + b.code).localeCompare(a.date + a.time + a.code));
     const container = document.getElementById('cust-orders-list');
     if (myOrders.length === 0) {
       container.innerHTML = '<p class="muted-note">Belum ada pesanan atas nama akun ini. Silakan buat booking pertama Anda.</p>';
@@ -413,7 +423,7 @@
         <div class="order-row-card">
           <div>
             <span class="code-pill">${escapeHtml(o.code)}</span>
-            <strong> · ${escapeHtml(getServiceNames(o.serviceIds))}</strong>
+            <strong> · ${escapeHtml(getServiceNames(o))}</strong>
             <p class="section-sub">${escapeHtml(o.date)} ${escapeHtml(o.time)} · Barber ${escapeHtml(barber.name)} · ${o.serviceType === 'HOME_SERVICE' ? 'Home Service' : 'In-Store'}</p>
           </div>
           <div style="display:flex;align-items:center;gap:10px;">
@@ -429,7 +439,7 @@
   function renderBarberDash() {
     const completed = state.orders.filter(o => o.status === 'COMPLETED');
     const active = state.orders.filter(o => o.status !== 'COMPLETED' && o.status !== 'CANCELLED');
-    const totalRev = completed.reduce((acc, o) => acc + o.total, 0);
+    const totalRev = completed.reduce((acc, o) => acc + Number(o.total || o.price || 0), 0);
 
     document.getElementById('barber-dash-greeting').textContent = `Halo, ${state.session.name.split(' ')[0]}!`;
     document.getElementById('barber-online-status').textContent = state.barberOnline
@@ -452,7 +462,7 @@
           <div>
             <span class="code-pill">${escapeHtml(o.code)}</span>
             <strong> · ${escapeHtml(o.customerName)}</strong>
-            <p class="section-sub">${escapeHtml(getServiceNames(o.serviceIds))} · ${escapeHtml(o.date)} ${escapeHtml(o.time)} · ${o.serviceType === 'HOME_SERVICE' ? 'Home Service' : 'In-Store'}</p>
+            <p class="section-sub">${escapeHtml(getServiceNames(o))} · ${escapeHtml(o.date)} ${escapeHtml(o.time)} · ${o.serviceType === 'HOME_SERVICE' ? 'Home Service' : 'In-Store'}</p>
           </div>
           <div class="table-actions">
             <span class="status-pill status-${escapeHtml(o.status)}">${escapeHtml(meta.label)}</span>
@@ -505,7 +515,7 @@
           <td><span class="code-pill">${escapeHtml(o.code)}</span></td>
           <td>${escapeHtml(o.date)}<br><small class="muted-note">${escapeHtml(o.time)}</small></td>
           <td><strong>${escapeHtml(o.customerName)}</strong><br><small class="muted-note">${escapeHtml(o.customerPhone || '-')}</small></td>
-          <td>${escapeHtml(getServiceNames(o.serviceIds))}<br><small class="muted-note">Barber: ${escapeHtml(barber.name)}</small></td>
+          <td>${escapeHtml(getServiceNames(o))}<br><small class="muted-note">Barber: ${escapeHtml(barber.name)}</small></td>
           <td>${o.serviceType === 'HOME_SERVICE' ? 'Home' : 'In-Store'}<br><small class="muted-note">${escapeHtml(PAYMENT_LABELS[o.paymentMethod] || o.paymentMethod)}</small></td>
           <td class="num">${formatRupiah(o.total)}</td>
           <td><span class="status-pill status-${escapeHtml(o.status)}">${escapeHtml(meta.label)}</span></td>
@@ -535,7 +545,7 @@
       if (payment !== 'ALL' && o.paymentMethod !== payment) return false;
       if (sType !== 'ALL' && o.serviceType !== sType) return false;
       if (barber !== 'ALL' && String(o.barberId) !== barber) return false;
-      if (q && !`${o.code} ${o.customerName} ${getServiceNames(o.serviceIds)}`.toLowerCase().includes(q)) return false;
+      if (q && !`${o.code} ${o.customerName} ${getServiceNames(o)}`.toLowerCase().includes(q)) return false;
       return true;
     }).sort((a, b) => (b.date + b.time + b.code).localeCompare(a.date + a.time + a.code));
   }
@@ -544,12 +554,12 @@
     const wrap = document.getElementById('daily-revenue-chart');
     const byDate = new Map();
     for (let i = 6; i >= 0; i--) byDate.set(shiftDate(-i), 0);
-    completedOrders.forEach(o => { if (byDate.has(o.date)) byDate.set(o.date, byDate.get(o.date) + o.total); });
+    completedOrders.forEach(o => { if (byDate.has(o.date)) byDate.set(o.date, byDate.get(o.date) + Number(o.total || 0)); });
 
     if (completedOrders.length > 0 && Array.from(byDate.values()).every(v => v === 0)) {
       byDate.clear();
       Array.from(new Set(completedOrders.map(o => o.date))).sort().slice(-7).forEach(d => byDate.set(d, 0));
-      completedOrders.forEach(o => { if (byDate.has(o.date)) byDate.set(o.date, byDate.get(o.date) + o.total); });
+      completedOrders.forEach(o => { if (byDate.has(o.date)) byDate.set(o.date, byDate.get(o.date) + Number(o.total || 0)); });
     }
 
     const entries = Array.from(byDate.entries());
@@ -596,10 +606,10 @@
     const active = orders.filter(o => o.status !== 'COMPLETED' && o.status !== 'CANCELLED');
     const cancelled = orders.filter(o => o.status === 'CANCELLED');
 
-    const gross = completed.reduce((acc, o) => acc + o.total, 0);
-    const platformTotal = completed.reduce((acc, o) => acc + o.platformFee, 0);
+    const gross = completed.reduce((acc, o) => acc + Number(o.total || 0), 0);
+    const platformTotal = completed.reduce((acc, o) => acc + Number(o.platformFee || 0), 0);
     const netRev = gross - platformTotal;
-    const pendingSum = active.reduce((acc, o) => acc + o.total, 0);
+    const pendingSum = active.reduce((acc, o) => acc + Number(o.total || 0), 0);
     const aov = completed.length > 0 ? Math.round(gross / completed.length) : 0;
 
     const svcMap = new Map();
@@ -616,7 +626,7 @@
     completed.forEach(o => {
       const lbl = PAYMENT_LABELS[o.paymentMethod] || o.paymentMethod;
       const cur = payMap.get(lbl) || { label: lbl, value: 0, count: 0 };
-      cur.value += o.total; cur.count += 1;
+      cur.value += Number(o.total || 0); cur.count += 1;
       payMap.set(lbl, cur);
     });
     const payList = Array.from(payMap.values()).sort((a, b) => b.value - a.value);
@@ -655,13 +665,13 @@
           <td><span class="code-pill">${escapeHtml(o.code)}</span></td>
           <td>${escapeHtml(o.date)} ${escapeHtml(o.time)}</td>
           <td>${escapeHtml(o.customerName)}</td>
-          <td>${escapeHtml(getServiceNames(o.serviceIds))}</td>
+          <td>${escapeHtml(getServiceNames(o))}</td>
           <td>${escapeHtml(barber.name)}</td>
           <td>${o.serviceType === 'HOME_SERVICE' ? 'Home' : 'In-Store'}</td>
           <td>${escapeHtml(PAYMENT_LABELS[o.paymentMethod] || o.paymentMethod)}</td>
           <td><span class="status-pill status-${escapeHtml(o.status)}">${escapeHtml(statusLabel)}</span></td>
           <td class="num">${formatRupiah(o.subtotal)}</td>
-          <td class="num">${formatRupiah(o.transportFee + o.platformFee)}</td>
+          <td class="num">${formatRupiah(Number(o.transportFee || 0) + Number(o.platformFee || 0))}</td>
           <td class="num">${formatRupiah(o.total)}</td>
           <td class="no-print"><button type="button" class="mini-btn" data-view-receipt="${escapeHtml(o.code)}">Lihat</button></td>
         </tr>
@@ -670,8 +680,8 @@
     tfoot.innerHTML = `
       <tr>
         <td colspan="8">TOTAL PENJUALAN SELESAI (${completed.length} transaksi lunas)</td>
-        <td class="num">${formatRupiah(completed.reduce((a, o) => a + o.subtotal, 0))}</td>
-        <td class="num">${formatRupiah(completed.reduce((a, o) => a + o.transportFee + o.platformFee, 0))}</td>
+        <td class="num">${formatRupiah(completed.reduce((a, o) => a + Number(o.subtotal || 0), 0))}</td>
+        <td class="num">${formatRupiah(completed.reduce((a, o) => a + Number(o.transportFee || 0) + Number(o.platformFee || 0), 0))}</td>
         <td class="num">${formatRupiah(gross)}</td>
         <td class="no-print"></td>
       </tr>
@@ -680,7 +690,7 @@
 
   function renderRoleViews() {
     if (!state.session) return;
-    if (state.session.role === 'barber') {
+    if (isAdminSession(state.session)) {
       renderBarberDash();
       renderPOSAndSchedule();
       renderSalesReport();
@@ -704,8 +714,9 @@
       <div class="receipt-line"><span>Barber</span><span>${escapeHtml(barber.name)}</span></div>
       <div class="receipt-line"><span>Tipe</span><span>${o.serviceType === 'HOME_SERVICE' ? 'Home Service' : 'In-Store'}</span></div>
       <div class="receipt-line"><span>Alamat</span><span>${escapeHtml(o.address || 'Sudirman Tower')}</span></div>
+      ${o.hairstyleRecommendation ? `<div class="receipt-line"><span>AI Style</span><span>${escapeHtml(o.hairstyleRecommendation)} (${escapeHtml(o.faceShape || '-')})</span></div>` : ''}
       <div class="receipt-divider"></div>
-      <div class="receipt-line"><span>Layanan</span><span>${escapeHtml(getServiceNames(o.serviceIds))}</span></div>
+      <div class="receipt-line"><span>Layanan</span><span>${escapeHtml(getServiceNames(o))}</span></div>
       <div class="receipt-line"><span>Subtotal</span><span>${formatRupiah(o.subtotal)}</span></div>
       <div class="receipt-line"><span>Transport</span><span>${formatRupiah(o.transportFee)}</span></div>
       <div class="receipt-line"><span>Platform Fee</span><span>${formatRupiah(o.platformFee)}</span></div>
@@ -722,7 +733,7 @@
     const headers = ['Kode Order', 'Tanggal', 'Jam', 'Pelanggan', 'No HP', 'Layanan', 'Barber', 'Tipe', 'Metode Pembayaran', 'Status', 'Subtotal', 'Biaya Transport', 'Biaya Platform', 'Total'];
     const csvEsc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
     const rows = orders.map(o => [
-      o.code, o.date, o.time, o.customerName, o.customerPhone || '', getServiceNames(o.serviceIds),
+      o.code, o.date, o.time, o.customerName, o.customerPhone || '', getServiceNames(o),
       getBarberById(o.barberId).name, o.serviceType, PAYMENT_LABELS[o.paymentMethod] || o.paymentMethod,
       STATUS_META[o.status]?.label || o.status, o.subtotal, o.transportFee, o.platformFee, o.total
     ].map(csvEsc).join(','));
@@ -752,15 +763,19 @@
   }
 
   function logout() {
+    setAuthToken('');
     state.session = null;
-    saveState();
+    state.orders = [];
+    state.occupiedSlots = [];
+    state.closedSlots = [];
     document.getElementById('login-feedback').hidden = true;
+    document.getElementById('cust-name').value = '';
+    document.getElementById('cust-phone').value = '';
     renderAuthOrShell();
     showToast('Anda telah keluar ke halaman Login.');
   }
 
   function bindEvents() {
-    // Auth role tabs
     document.querySelector('.role-tabs').addEventListener('click', e => {
       const tab = e.target.closest('.role-tab');
       if (!tab) return;
@@ -776,8 +791,8 @@
     });
 
     document.getElementById('btn-fill-demo-auth').addEventListener('click', () => {
-      document.getElementById('login-phone').value = ui.authRole === 'barber' ? '+628119876543' : '+628123456789';
-      document.getElementById('login-pass').value = 'Blackstone123';
+      document.getElementById('login-phone').value = ui.authRole === 'barber' ? 'admin@blackstone.test' : 'demo.penilai@blackstone.test';
+      document.getElementById('login-pass').value = 'Blackstone2026!';
       showToast('Akun demo diisi. Tekan tombol masuk.');
     });
 
@@ -791,57 +806,69 @@
       document.getElementById('login-pane').hidden = false;
     });
 
-    document.getElementById('login-form').addEventListener('submit', e => {
+    document.getElementById('login-form').addEventListener('submit', async e => {
       e.preventDefault();
       const fb = document.getElementById('login-feedback');
       fb.hidden = true;
-      const phone = normalizePhone(document.getElementById('login-phone').value.trim());
-      const pass = document.getElementById('login-pass').value;
-      const found = state.users.find(u => normalizePhone(u.phone) === phone && u.role === ui.authRole && u.password === pass);
-      if (!found) {
-        fb.textContent = 'Nomor handphone atau kata sandi tidak cocok untuk peran yang dipilih. Gunakan "Isi otomatis akun demo" jika ingin langsung mencoba.';
+      const identifier = document.getElementById('login-phone').value.trim();
+      const password = document.getElementById('login-pass').value;
+      const btn = document.getElementById('btn-login-submit');
+      btn.disabled = true;
+
+      try {
+        const res = await apiRequest('/api/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({ identifier, password, role: ui.authRole })
+        });
+        setAuthToken(res.token);
+        state.session = res.user;
+        ui.activePanel = isAdminSession(res.user) ? 'barber-dash' : 'cust-home';
+        await refreshBookingsFromDb();
+        renderAuthOrShell();
+        showToast(`Selamat datang, ${res.user.name}!`);
+      } catch (err) {
+        fb.textContent = err.message;
         fb.hidden = false;
-        return;
+      } finally {
+        btn.disabled = false;
       }
-      state.session = { name: found.name, phone: found.phone, role: found.role, barberId: found.barberId || null };
-      ui.activePanel = found.role === 'barber' ? 'barber-dash' : 'cust-home';
-      saveState();
-      renderAuthOrShell();
-      showToast(`Selamat datang, ${found.name}!`);
     });
 
-    document.getElementById('register-form').addEventListener('submit', e => {
+    document.getElementById('register-form').addEventListener('submit', async e => {
       e.preventDefault();
       const fb = document.getElementById('register-feedback');
       fb.hidden = true;
       const name = document.getElementById('reg-name').value.trim();
-      const phone = normalizePhone(document.getElementById('reg-phone').value.trim());
-      const pass = document.getElementById('reg-pass').value;
-      if (!name || phone.length < 10 || pass.length < 6) {
-        fb.textContent = 'Isi nama lengkap, nomor HP valid, dan kata sandi minimal 6 karakter.';
+      const email = document.getElementById('reg-email').value.trim();
+      const phone = document.getElementById('reg-phone').value.trim();
+      const password = document.getElementById('reg-pass').value;
+      const btn = document.getElementById('btn-register-submit');
+      btn.disabled = true;
+
+      try {
+        const res = await apiRequest('/api/auth/register', {
+          method: 'POST',
+          body: JSON.stringify({ name, email, phone, password })
+        });
+        setAuthToken(res.token);
+        state.session = res.user;
+        ui.activePanel = 'cust-home';
+        await refreshBookingsFromDb();
+        renderAuthOrShell();
+        showToast(`Akun ${res.user.name} terdaftar & tersimpan di TiDB Cloud.`);
+      } catch (err) {
+        fb.textContent = err.message;
         fb.hidden = false;
-        return;
+      } finally {
+        btn.disabled = false;
       }
-      if (state.users.some(u => normalizePhone(u.phone) === phone && u.role === 'customer')) {
-        fb.textContent = 'Nomor HP sudah terdaftar. Silakan masuk.';
-        fb.hidden = false;
-        return;
-      }
-      const newUser = { name, phone, password: pass, role: 'customer' };
-      state.users.push(newUser);
-      state.session = { name, phone, role: 'customer', barberId: null };
-      ui.activePanel = 'cust-home';
-      saveState();
-      renderAuthOrShell();
-      showToast(`Akun ${name} berhasil dibuat!`);
     });
 
     ['btn-logout-desktop', 'btn-logout-mobile', 'btn-logout-profile'].forEach(id => {
       document.getElementById(id).addEventListener('click', logout);
     });
 
-    // App shell delegation
-    document.addEventListener('click', e => {
+    document.addEventListener('click', async e => {
       const nav = e.target.closest('[data-panel-nav], [data-goto]');
       if (nav) {
         showPanel(nav.dataset.panelNav || nav.dataset.goto);
@@ -876,6 +903,8 @@
       const applyAi = e.target.closest('[data-apply-ai-style]');
       if (applyAi) {
         ui.bookingSelectedServices = [Number(applyAi.dataset.applyAiStyle)];
+        ui.selectedHairstyle = applyAi.dataset.styleName;
+        ui.selectedFaceShape = ui.aiFaceShape;
         document.getElementById('cust-notes').value = `Rekomendasi AI (${ui.aiFaceShape}): ${applyAi.dataset.styleName}`;
         renderBookingForm();
         showPanel('cust-booking');
@@ -885,12 +914,20 @@
 
       const toggleSlot = e.target.closest('[data-toggle-slot]');
       if (toggleSlot && !toggleSlot.disabled) {
-        const key = `${document.getElementById('sched-barber').value}|${document.getElementById('sched-date').value}|${toggleSlot.dataset.toggleSlot}`;
-        const idx = state.closedSlots.indexOf(key);
-        if (idx >= 0) state.closedSlots.splice(idx, 1);
-        else state.closedSlots.push(key);
-        saveState();
-        renderPOSAndSchedule();
+        try {
+          const res = await apiRequest('/api/slots/toggle', {
+            method: 'POST',
+            body: JSON.stringify({
+              barberId: Number(document.getElementById('sched-barber').value || 1),
+              date: document.getElementById('sched-date').value,
+              time: toggleSlot.dataset.toggleSlot
+            })
+          });
+          state.closedSlots = Array.isArray(res.closedSlots) ? res.closedSlots : state.closedSlots;
+          renderPOSAndSchedule();
+        } catch (err) {
+          showToast(err.message);
+        }
         return;
       }
 
@@ -898,10 +935,18 @@
       if (adv) {
         const o = state.orders.find(x => x.code === adv.dataset.advanceOrder);
         if (o && STATUS_META[o.status]?.next) {
-          o.status = STATUS_META[o.status].next;
-          saveState();
-          renderAuthOrShell();
-          showToast(`Order ${o.code} diperbarui menjadi ${STATUS_META[o.status].label}.`);
+          const nextStatus = STATUS_META[o.status].next;
+          try {
+            await apiRequest(`/api/bookings/${encodeURIComponent(o.code)}`, {
+              method: 'PATCH',
+              body: JSON.stringify({ status: nextStatus })
+            });
+            await refreshBookingsFromDb();
+            renderAuthOrShell();
+            showToast(`Order ${o.code} diperbarui menjadi ${STATUS_META[nextStatus].label}.`);
+          } catch (err) {
+            showToast(err.message);
+          }
         }
         return;
       }
@@ -910,10 +955,17 @@
       if (cancel) {
         const o = state.orders.find(x => x.code === cancel.dataset.cancelOrder);
         if (o) {
-          o.status = 'CANCELLED';
-          saveState();
-          renderAuthOrShell();
-          showToast(`Order ${o.code} dibatalkan.`);
+          try {
+            await apiRequest(`/api/bookings/${encodeURIComponent(o.code)}`, {
+              method: 'PATCH',
+              body: JSON.stringify({ status: 'CANCELLED' })
+            });
+            await refreshBookingsFromDb();
+            renderAuthOrShell();
+            showToast(`Order ${o.code} dibatalkan.`);
+          } catch (err) {
+            showToast(err.message);
+          }
         }
         return;
       }
@@ -922,7 +974,6 @@
       if (receiptBtn) openReceiptModal(receiptBtn.dataset.viewReceipt);
     });
 
-    // Customer catalog filter
     document.getElementById('cust-cat-filters').addEventListener('click', e => {
       const pill = e.target.closest('.filter-pill');
       if (!pill) return;
@@ -931,7 +982,6 @@
       renderCustomerHome();
     });
 
-    // Booking listeners
     document.getElementById('booking-service-checklist').addEventListener('change', e => {
       if (e.target.type !== 'checkbox') return;
       const id = Number(e.target.value);
@@ -943,7 +993,7 @@
     document.getElementById('booking-barber').addEventListener('change', () => { renderBookingSlots(); renderBookingSummary(); });
     document.getElementById('booking-date').addEventListener('change', () => { renderBookingSlots(); renderBookingSummary(); });
 
-    document.getElementById('booking-form').addEventListener('submit', e => {
+    document.getElementById('booking-form').addEventListener('submit', async e => {
       e.preventDefault();
       const fb = document.getElementById('booking-feedback');
       fb.hidden = true;
@@ -961,37 +1011,39 @@
       if (!name || !phone) { fb.textContent = 'Nama pemesan dan nomor WhatsApp wajib diisi.'; fb.hidden = false; return; }
       if (serviceType === 'HOME_SERVICE' && !address) { fb.textContent = 'Alamat lengkap wajib diisi untuk Home Service.'; fb.hidden = false; return; }
 
-      const subtotal = ui.bookingSelectedServices.map(getServiceById).filter(Boolean).reduce((s, x) => s + x.price, 0);
-      const transportFee = serviceType === 'HOME_SERVICE' ? TRANSPORT_FEE : 0;
-      const code = `BS-${String(Math.floor(100000 + Math.random() * 900000))}`;
-      const isInstantPaid = paymentMethod === 'QRIS' || paymentMethod === 'EWALLET' || paymentMethod === 'BANK_TRANSFER_VA';
-
-      state.orders.unshift({
-        code,
-        date: dateStr,
-        time: ui.bookingSelectedTime,
-        customerName: name,
-        customerPhone: normalizePhone(phone),
-        address: serviceType === 'HOME_SERVICE' ? address : 'Cabang Sudirman Tower',
-        notes,
-        barberId,
-        serviceIds: [...ui.bookingSelectedServices],
-        serviceType,
-        paymentMethod,
-        status: isInstantPaid ? 'BARBER_ASSIGNED' : 'PENDING_PAYMENT',
-        subtotal,
-        transportFee,
-        platformFee: PLATFORM_FEE,
-        total: subtotal + transportFee + PLATFORM_FEE
-      });
-      saveState();
-      renderRoleViews();
-      openReceiptModal(code);
-      showPanel('cust-profile');
-      showToast(`Booking ${code} berhasil! Status pesanan dapat dipantau di Profil.`);
+      const submitBtn = document.getElementById('btn-submit-booking');
+      submitBtn.disabled = true;
+      try {
+        const res = await apiRequest('/api/bookings', {
+          method: 'POST',
+          body: JSON.stringify({
+            customerName: name,
+            phone: normalizePhone(phone),
+            serviceType,
+            serviceIds: [...ui.bookingSelectedServices],
+            barberId,
+            date: dateStr,
+            time: ui.bookingSelectedTime,
+            address: serviceType === 'HOME_SERVICE' ? address : 'Cabang Sudirman Tower',
+            notes,
+            paymentMethod,
+            hairstyleRecommendation: ui.selectedHairstyle,
+            faceShape: ui.selectedFaceShape || ui.aiFaceShape
+          })
+        });
+        await refreshBookingsFromDb();
+        renderRoleViews();
+        openReceiptModal(res.booking.code);
+        showPanel('cust-profile');
+        showToast(`Booking ${res.booking.code} tersimpan permanen di TiDB Cloud!`);
+      } catch (err) {
+        fb.textContent = err.message;
+        fb.hidden = false;
+      } finally {
+        submitBtn.disabled = false;
+      }
     });
 
-    // AI Face Scan
     document.getElementById('ai-photo-input').addEventListener('change', e => {
       const file = e.target.files?.[0];
       if (!file) return;
@@ -1020,10 +1072,8 @@
       showToast(`Analisis wajah ${ui.aiFaceShape} selesai.`);
     });
 
-    // Barber controls
     document.getElementById('btn-toggle-barber-online').addEventListener('click', () => {
       state.barberOnline = !state.barberOnline;
-      saveState();
       renderBarberDash();
     });
     document.getElementById('pos-service').addEventListener('change', renderPOSAndSchedule);
@@ -1038,7 +1088,7 @@
       renderPOSAndSchedule();
     });
 
-    document.getElementById('pos-walkin-form').addEventListener('submit', e => {
+    document.getElementById('pos-walkin-form').addEventListener('submit', async e => {
       e.preventDefault();
       const name = document.getElementById('pos-cust-name').value.trim();
       if (!name) return;
@@ -1048,35 +1098,36 @@
       const paymentMethod = document.getElementById('pos-payment').value;
       const status = document.getElementById('pos-status').value;
       const now = new Date();
-      const code = `POS-${String(Math.floor(100000 + Math.random() * 900000))}`;
 
-      state.orders.unshift({
-        code,
-        date: toISODate(now),
-        time: `${pad2(now.getHours())}:${pad2(now.getMinutes())}`,
-        customerName: name,
-        customerPhone: phone,
-        address: 'Walk-In Cabang Sudirman Tower',
-        notes: 'Transaksi Kasir Langsung',
-        barberId,
-        serviceIds: [svc.id],
-        serviceType: 'IN_STORE',
-        paymentMethod,
-        status,
-        subtotal: svc.price,
-        transportFee: 0,
-        platformFee: PLATFORM_FEE,
-        total: svc.price + PLATFORM_FEE
-      });
-      saveState();
-      document.getElementById('pos-cust-name').value = '';
-      document.getElementById('pos-cust-phone').value = '';
-      renderAuthOrShell();
-      openReceiptModal(code);
-      showToast(`Transaksi kasir ${code} tersimpan ke Laporan Penjualan.`);
+      try {
+        const res = await apiRequest('/api/bookings', {
+          method: 'POST',
+          body: JSON.stringify({
+            customerName: name,
+            phone,
+            serviceType: 'IN_STORE',
+            serviceIds: [svc.id],
+            barberId,
+            date: toISODate(now),
+            time: `${pad2(now.getHours())}:${pad2(now.getMinutes())}`,
+            address: 'Walk-In Cabang Sudirman Tower',
+            notes: 'Transaksi Kasir Langsung',
+            paymentMethod,
+            status,
+            isWalkIn: true
+          })
+        });
+        document.getElementById('pos-cust-name').value = '';
+        document.getElementById('pos-cust-phone').value = '';
+        await refreshBookingsFromDb();
+        renderAuthOrShell();
+        openReceiptModal(res.booking.code);
+        showToast(`Transaksi kasir ${res.booking.code} tersimpan ke TiDB Cloud.`);
+      } catch (err) {
+        showToast(err.message);
+      }
     });
 
-    // Sales report controls
     ['sales-date-start', 'sales-date-end', 'sales-filter-payment', 'sales-filter-type', 'sales-filter-barber', 'sales-search']
       .forEach(id => document.getElementById(id).addEventListener('input', renderSalesReport));
 
@@ -1092,16 +1143,17 @@
 
     document.getElementById('btn-export-csv').addEventListener('click', exportSalesCSV);
     document.getElementById('btn-print-report').addEventListener('click', () => window.print());
-    document.getElementById('btn-reset-demo').addEventListener('click', () => {
-      const currentSession = state.session;
-      state = createSeedState();
-      state.session = currentSession;
-      saveState();
-      renderAuthOrShell();
-      showToast('Data demo berhasil direset ke kondisi awal.');
+    document.getElementById('btn-reset-demo').addEventListener('click', async () => {
+      try {
+        await apiRequest('/api/bookings/reset-demo', { method: 'POST' });
+        await refreshBookingsFromDb();
+        renderAuthOrShell();
+        showToast('Data demo di TiDB Cloud berhasil direset ke kondisi awal.');
+      } catch (err) {
+        showToast(err.message);
+      }
     });
 
-    // Receipt Modal
     ['btn-close-receipt', 'btn-receipt-ok'].forEach(id => {
       document.getElementById(id).addEventListener('click', () => { document.getElementById('receipt-modal').hidden = true; });
     });
@@ -1110,7 +1162,39 @@
     });
   }
 
-  populateSelects();
-  bindEvents();
-  renderAuthOrShell();
+  async function init() {
+    populateSelects();
+    bindEvents();
+
+    try {
+      const health = await apiRequest('/api/health');
+      if (!health.ok) {
+        state.dbConnected = false;
+        updateDbBadge(false, '● TiDB Cloud Belum Diisi (.env / Vercel)');
+        renderAuthOrShell();
+        return;
+      }
+      state.dbConnected = true;
+      updateDbBadge(true, '● TiDB Cloud Terhubung');
+
+      if (getAuthToken()) {
+        try {
+          const me = await apiRequest('/api/auth/me');
+          state.session = me.user;
+          ui.activePanel = isAdminSession(me.user) ? 'barber-dash' : 'cust-home';
+          await refreshBookingsFromDb();
+        } catch {
+          setAuthToken('');
+          state.session = null;
+        }
+      }
+      renderAuthOrShell();
+    } catch (err) {
+      state.dbConnected = false;
+      updateDbBadge(false, `● Koneksi DB Gagal: ${err.message}`);
+      renderAuthOrShell();
+    }
+  }
+
+  init();
 })();

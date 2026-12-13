@@ -1,0 +1,18 @@
+{
+  "name": "blackstone-barbershop-role-app",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Blackstone Barbershop Customer App, Barber Partner & Laporan Penjualan terhubung ke TiDB Cloud dan Vercel Serverless API",
+  "scripts": {
+    "build": "node scripts/verify-build.js",
+    "migrate": "node scripts/migrate.js",
+    "dev": "node scripts/local-server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "mysql2": "^3.26.6"
+  }
+}

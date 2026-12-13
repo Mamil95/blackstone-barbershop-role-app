@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#0F0F12" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23E5A93C'/%3E%3Cpath d='M22 20c-3.3 0-6 2.7-6 6s2.7 6 6 6c1.5 0 2.9-.6 4-1.5L32 36l-6 5.5c-1.1-.9-2.5-1.5-4-1.5-3.3 0-6 2.7-6 6s2.7 6 6 6 6-2.7 6-6c0-.9-.2-1.7-.6-2.5L34 38l14 11h6L38.5 34 54 19h-6L34 30l-6.6-5.5c.4-.8.6-1.6.6-2.5 0-3.3-2.7-6-6-6zm0 4a2 2 0 110 4 2 2 0 010-4zm0 20a2 2 0 110 4 2 2 0 010-4z' fill='%230F0F12'/%3E%3C/svg%3E" />
   <style>[hidden]{display:none!important}</style>
-  <link rel="stylesheet" href="styles.css?v=3" />
+  <link rel="stylesheet" href="styles.css?v=4" />
 </head>
 <body>
   <a href="#main-stage" class="skip-link">Lewati ke konten utama</a>
@@ -28,6 +28,7 @@
         </div>
         <h1>BLACKSTONE</h1>
         <p class="auth-tagline">BARBERSHOP &amp; ON-DEMAND GROOMING</p>
+        <div class="auth-db-badge" id="auth-db-badge">Memeriksa koneksi TiDB Cloud...</div>
       </div>
 
       <!-- Login Form -->
@@ -39,8 +40,8 @@
 
         <form id="login-form" class="auth-form" novalidate>
           <div class="form-group">
-            <label for="login-phone">Nomor Handphone</label>
-            <input type="tel" id="login-phone" class="input-field" placeholder="+628123456789" required />
+            <label for="login-phone">Email atau Nomor Handphone</label>
+            <input type="text" id="login-phone" class="input-field" placeholder="demo.penilai@blackstone.test" required />
           </div>
           <div class="form-group">
             <label for="login-pass">Kata Sandi</label>
@@ -52,13 +53,13 @@
 
         <div class="demo-box">
           <div class="demo-box-head">
-            <strong>Akun demo</strong>
+            <strong>Akun demo (TiDB Cloud)</strong>
             <button type="button" class="link-btn" id="btn-fill-demo-auth">Isi otomatis akun demo</button>
           </div>
           <p class="demo-box-text">
-            Pelanggan: <code>+628123456789</code> (Siska Amelia)<br />
-            Mitra Barber: <code>+628119876543</code> (Marco Veratti)<br />
-            Kata sandi: <code>Blackstone123</code>
+            Pelanggan (user): <code>demo.penilai@blackstone.test</code><br />
+            Mitra Barber (admin): <code>admin@blackstone.test</code><br />
+            Kata sandi: <code>Blackstone2026!</code>
           </p>
         </div>
 
@@ -76,6 +77,10 @@
             <input type="text" id="reg-name" class="input-field" placeholder="Contoh: Budi Santoso" required />
           </div>
           <div class="form-group">
+            <label for="reg-email">Email</label>
+            <input type="email" id="reg-email" class="input-field" placeholder="budi@example.com" required />
+          </div>
+          <div class="form-group">
             <label for="reg-phone">Nomor Handphone</label>
             <input type="tel" id="reg-phone" class="input-field" placeholder="0812..." required />
           </div>
@@ -84,7 +89,7 @@
             <input type="password" id="reg-pass" class="input-field" placeholder="Buat kata sandi" required />
           </div>
           <div class="status-feedback" id="register-feedback" role="status" aria-live="polite" hidden></div>
-          <button type="submit" class="btn btn-primary btn-block">DAFTAR &amp; MASUK</button>
+          <button type="submit" class="btn btn-primary btn-block" id="btn-register-submit">DAFTAR &amp; MASUK</button>
         </form>
         <div class="auth-switch">
           <button type="button" class="link-btn" id="btn-show-login">Sudah punya akun? Masuk di sini</button>
@@ -709,6 +714,6 @@
 
   <div class="toast no-print" id="app-toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="app.js?v=3" defer></script>
+  <script src="app.js?v=4" defer></script>
 </body>
 </html>
