@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Blackstone Barbershop — Customer App, Barber Partner &amp; Laporan Penjualan</title>
-  <meta name="description" content="Blackstone Barbershop: aplikasi pemesanan layanan potong rambut in-store dan home service, AI face scanner gaya rambut, manajemen antrean barber, dan laporan penjualan." />
+  <title>Blackstone Barbershop — Reservasi Grooming &amp; Layanan Home Service</title>
+  <meta name="description" content="Blackstone Barbershop: reservasi potong rambut premium di cabang Sudirman Tower atau panggil kapster ke lokasi Anda, konsultasi gaya rambut, serta manajemen operasional barber." />
   <meta name="theme-color" content="#0F0F12" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23E5A93C'/%3E%3Cpath d='M22 20c-3.3 0-6 2.7-6 6s2.7 6 6 6c1.5 0 2.9-.6 4-1.5L32 36l-6 5.5c-1.1-.9-2.5-1.5-4-1.5-3.3 0-6 2.7-6 6s2.7 6 6 6 6-2.7 6-6c0-.9-.2-1.7-.6-2.5L34 38l14 11h6L38.5 34 54 19h-6L34 30l-6.6-5.5c.4-.8.6-1.6.6-2.5 0-3.3-2.7-6-6-6zm0 4a2 2 0 110 4 2 2 0 010-4zm0 20a2 2 0 110 4 2 2 0 010-4z' fill='%230F0F12'/%3E%3C/svg%3E" />
   <style>[hidden]{display:none!important}</style>
-  <link rel="stylesheet" href="styles.css?v=4" />
+  <link rel="stylesheet" href="styles.css?v=5" />
 </head>
 <body>
   <a href="#main-stage" class="skip-link">Lewati ke konten utama</a>
 
-  <!-- AUTH VIEW (Matches flutter_app LoginScreen & RegisterScreen) -->
+  <!-- AUTH VIEW -->
   <main id="auth-view" class="auth-shell">
     <div class="auth-card">
       <div class="auth-brand">
@@ -28,12 +28,12 @@
         </div>
         <h1>BLACKSTONE</h1>
         <p class="auth-tagline">BARBERSHOP &amp; ON-DEMAND GROOMING</p>
-        <div class="auth-db-badge" id="auth-db-badge">Memeriksa koneksi TiDB Cloud...</div>
+        <p class="auth-intro">Reservasi kapster profesional di Sudirman Tower atau nikmati layanan cukur eksklusif langsung di rumah Anda.</p>
       </div>
 
       <!-- Login Form -->
       <div id="login-pane">
-        <div class="role-tabs" role="tablist" aria-label="Pilih peran akun">
+        <div class="role-tabs" role="tablist" aria-label="Pilih jenis akun">
           <button type="button" class="role-tab is-active" data-auth-role="customer" role="tab" aria-selected="true">Pelanggan</button>
           <button type="button" class="role-tab" data-auth-role="barber" role="tab" aria-selected="false">Mitra Barber</button>
         </div>
@@ -41,27 +41,18 @@
         <form id="login-form" class="auth-form" novalidate>
           <div class="form-group">
             <label for="login-phone">Email atau Nomor Handphone</label>
-            <input type="text" id="login-phone" class="input-field" placeholder="demo.penilai@blackstone.test" required />
+            <input type="text" id="login-phone" class="input-field" autocomplete="username" placeholder="contoh@email.com atau 0812xxxxxxxx" required />
           </div>
           <div class="form-group">
             <label for="login-pass">Kata Sandi</label>
-            <input type="password" id="login-pass" class="input-field" placeholder="Masukkan kata sandi" required />
+            <div class="password-wrap">
+              <input type="password" id="login-pass" class="input-field" autocomplete="current-password" placeholder="Masukkan kata sandi" required />
+              <button type="button" class="toggle-pass-btn" data-toggle-pass="login-pass" aria-label="Tampilkan kata sandi">Lihat</button>
+            </div>
           </div>
           <div class="status-feedback" id="login-feedback" role="status" aria-live="polite" hidden></div>
-          <button type="submit" class="btn btn-primary btn-block" id="btn-login-submit">MASUK KE CUSTOMER APP</button>
+          <button type="submit" class="btn btn-primary btn-block" id="btn-login-submit">Masuk</button>
         </form>
-
-        <div class="demo-box">
-          <div class="demo-box-head">
-            <strong>Akun demo (TiDB Cloud)</strong>
-            <button type="button" class="link-btn" id="btn-fill-demo-auth">Isi otomatis akun demo</button>
-          </div>
-          <p class="demo-box-text">
-            Pelanggan (user): <code>demo.penilai@blackstone.test</code><br />
-            Mitra Barber (admin): <code>admin@blackstone.test</code><br />
-            Kata sandi: <code>Blackstone2026!</code>
-          </p>
-        </div>
 
         <div class="auth-switch" id="register-link-wrap">
           <button type="button" class="link-btn" id="btn-show-register">Belum punya akun? Daftar sekarang</button>
@@ -70,26 +61,29 @@
 
       <!-- Register Form (Customer) -->
       <div id="register-pane" hidden>
-        <h2 class="auth-subhead">Daftar Akun Pelanggan</h2>
+        <h2 class="auth-subhead">Buat Akun Pelanggan</h2>
         <form id="register-form" class="auth-form" novalidate>
           <div class="form-group">
             <label for="reg-name">Nama Lengkap</label>
-            <input type="text" id="reg-name" class="input-field" placeholder="Contoh: Budi Santoso" required />
+            <input type="text" id="reg-name" class="input-field" autocomplete="name" placeholder="Nama lengkap Anda" required />
           </div>
           <div class="form-group">
-            <label for="reg-email">Email</label>
-            <input type="email" id="reg-email" class="input-field" placeholder="budi@example.com" required />
+            <label for="reg-email">Alamat Email</label>
+            <input type="email" id="reg-email" class="input-field" autocomplete="email" placeholder="contoh@email.com" required />
           </div>
           <div class="form-group">
-            <label for="reg-phone">Nomor Handphone</label>
-            <input type="tel" id="reg-phone" class="input-field" placeholder="0812..." required />
+            <label for="reg-phone">Nomor WhatsApp</label>
+            <input type="tel" id="reg-phone" class="input-field" autocomplete="tel" placeholder="0812xxxxxxxx" required />
           </div>
           <div class="form-group">
-            <label for="reg-pass">Kata Sandi (min. 6 karakter)</label>
-            <input type="password" id="reg-pass" class="input-field" placeholder="Buat kata sandi" required />
+            <label for="reg-pass">Kata Sandi</label>
+            <div class="password-wrap">
+              <input type="password" id="reg-pass" class="input-field" autocomplete="new-password" placeholder="Minimal 6 karakter" required />
+              <button type="button" class="toggle-pass-btn" data-toggle-pass="reg-pass" aria-label="Tampilkan kata sandi">Lihat</button>
+            </div>
           </div>
           <div class="status-feedback" id="register-feedback" role="status" aria-live="polite" hidden></div>
-          <button type="submit" class="btn btn-primary btn-block" id="btn-register-submit">DAFTAR &amp; MASUK</button>
+          <button type="submit" class="btn btn-primary btn-block" id="btn-register-submit">Daftar &amp; Mulai Reservasi</button>
         </form>
         <div class="auth-switch">
           <button type="button" class="link-btn" id="btn-show-login">Sudah punya akun? Masuk di sini</button>
@@ -98,9 +92,8 @@
     </div>
   </main>
 
-  <!-- APP SHELL (Matches ResponsiveScaffold: Left Sidebar on Desktop, Bottom Nav on Mobile) -->
+  <!-- APP SHELL (Left Sidebar on Desktop, Bottom Nav on Mobile) -->
   <div id="app-shell" class="app-shell" hidden>
-    <!-- Desktop Left Sidebar -->
     <aside class="sidebar no-print" aria-label="Menu navigasi">
       <div class="sidebar-brand">
         <div class="brand-mark" aria-hidden="true">
@@ -114,7 +107,7 @@
         </div>
         <div>
           <strong>BLACKSTONE</strong>
-          <small id="sidebar-role-label">CUSTOMER APP</small>
+          <small id="sidebar-role-label">MEMBER GROOMING</small>
         </div>
       </div>
 
@@ -129,7 +122,6 @@
       </div>
     </aside>
 
-    <!-- Main Stage -->
     <div class="stage-wrap">
       <header class="mobile-topbar no-print">
         <div class="mobile-brand-mini">
@@ -152,129 +144,141 @@
             <div>
               <span class="pill-tag">CABANG UTAMA SUDIRMAN TOWER</span>
               <h1 id="cust-welcome-title">Selamat Datang di Blackstone</h1>
-              <p class="section-sub">Pilih layanan grooming in-store atau panggil barber langsung ke lokasi Anda.</p>
+              <p class="section-sub">Pilih perawatan terbaik di studio kami atau pesan layanan Home Service langsung ke tempat Anda.</p>
             </div>
-            <button type="button" class="btn btn-primary" data-goto="cust-booking">Booking Sekarang</button>
+            <button type="button" class="btn btn-primary" data-goto="cust-booking">Buat Reservasi</button>
           </div>
 
           <div class="location-hero-card card">
             <div>
-              <span class="badge-online">● BUKA HARI INI · 09:00 – 21:00 WIB</span>
+              <span class="badge-online">● BUKA SETIAP HARI · 09:00 – 21:00 WIB</span>
               <h2>Blackstone Barbershop — Sudirman Tower</h2>
-              <p class="section-sub">Jl. Jend. Sudirman Kav. 52-53, Jakarta Selatan · Tersedia layanan In-Store &amp; Home Service (+Rp 25.000).</p>
+              <p class="section-sub">Jl. Jend. Sudirman Kav. 52–53, Jakarta Selatan · Tersedia layanan In-Store &amp; Home Service area Jakarta.</p>
             </div>
             <div class="location-hero-actions">
-              <button type="button" class="btn btn-outline btn-sm" data-goto="cust-ai">Coba AI Face Scan</button>
-              <button type="button" class="btn btn-primary btn-sm" data-goto="cust-booking">Reservasi Jadwal</button>
+              <button type="button" class="btn btn-outline btn-sm" data-goto="cust-ai">Konsultasi Gaya AI</button>
+              <button type="button" class="btn btn-primary btn-sm" data-goto="cust-booking">Pesan Jadwal</button>
             </div>
           </div>
 
           <div class="section-row mt-md">
             <div>
-              <h2>Layanan Populer</h2>
-              <p class="section-sub">Tap layanan untuk langsung masuk ke halaman Booking &amp; Checkout.</p>
+              <h2>Daftar Layanan &amp; Paket</h2>
+              <p class="section-sub">Pilih layanan yang sesuai dengan kebutuhan grooming Anda.</p>
             </div>
-            <div class="pill-group" id="cust-cat-filters">
-              <button type="button" class="filter-pill is-active" data-cat="ALL">Semua</button>
-              <button type="button" class="filter-pill" data-cat="HAIRCUT">Haircut</button>
-              <button type="button" class="filter-pill" data-cat="SHAVING">Shaving</button>
-              <button type="button" class="filter-pill" data-cat="TREATMENT">Treatment</button>
-              <button type="button" class="filter-pill" data-cat="COLORING">Coloring</button>
-              <button type="button" class="filter-pill" data-cat="PACKAGE">Package</button>
+            <div class="filter-toolbar">
+              <div class="pill-group" id="cust-cat-filters">
+                <button type="button" class="filter-pill is-active" data-cat="ALL">Semua</button>
+                <button type="button" class="filter-pill" data-cat="HAIRCUT">Haircut</button>
+                <button type="button" class="filter-pill" data-cat="SHAVING">Shaving</button>
+                <button type="button" class="filter-pill" data-cat="TREATMENT">Treatment</button>
+                <button type="button" class="filter-pill" data-cat="COLORING">Coloring</button>
+                <button type="button" class="filter-pill" data-cat="PACKAGE">Package</button>
+              </div>
+              <label class="sr-only" for="cust-service-search">Cari layanan</label>
+              <input type="search" id="cust-service-search" class="input-field input-search-sm" placeholder="Cari layanan..." />
             </div>
           </div>
           <div class="cards-grid-3 mt-sm" id="cust-services-grid"></div>
 
-          <h2 class="mt-lg">Barber Tersedia</h2>
+          <h2 class="mt-lg">Tim Kapster Profesional</h2>
+          <p class="section-sub">Pilih kapster favorit untuk menangani sesi grooming Anda.</p>
           <div class="cards-grid-3 mt-sm" id="cust-barbers-grid"></div>
         </section>
 
-        <!-- C2: Customer Booking, Checkout & Tracking -->
+        <!-- C2: Customer Booking & Checkout -->
         <section id="panel-cust-booking" class="app-panel" hidden>
           <div class="panel-header">
             <div>
-              <h1>Booking &amp; Checkout</h1>
-              <p class="section-sub">Atur mode kunjungan, layanan, barber, slot jam, dan metode pembayaran.</p>
+              <h1>Reservasi Jadwal &amp; Pembayaran</h1>
+              <p class="section-sub">Tentukan tipe kunjungan, layanan, jadwal kapster, dan metode pembayaran pilihan Anda.</p>
             </div>
           </div>
 
           <div class="split-2-col">
             <form id="booking-form" class="card stack-gap" novalidate>
               <div class="form-section">
-                <h3>1. Mode Kunjungan</h3>
+                <h3>1. Tipe Layanan</h3>
                 <div class="radio-card-grid">
                   <label class="radio-card">
                     <input type="radio" name="serviceType" value="IN_STORE" checked />
                     <span class="radio-card-body">
-                      <strong>In-Store (Sudirman Tower)</strong>
-                      <small>Datang ke cabang, bebas biaya transport (Rp 0)</small>
+                      <strong>Kunjungan ke Studio (In-Store)</strong>
+                      <small>Datang ke cabang Sudirman Tower tanpa biaya transportasi.</small>
                     </span>
                   </label>
                   <label class="radio-card">
                     <input type="radio" name="serviceType" value="HOME_SERVICE" />
                     <span class="radio-card-body">
                       <strong>Home Service (+Rp 25.000)</strong>
-                      <small>Barber datang langsung ke rumah / kantor Anda</small>
+                      <small>Kapster datang ke rumah, apartemen, atau kantor Anda dengan peralatan steril.</small>
                     </span>
                   </label>
                 </div>
               </div>
 
               <div class="form-section">
-                <h3>2. Pilih Layanan</h3>
+                <h3>2. Pilih Perawatan</h3>
                 <div class="service-checklist" id="booking-service-checklist"></div>
               </div>
 
               <div class="form-section">
-                <h3>3. Pilih Barber, Tanggal &amp; Jam</h3>
+                <h3>3. Pilih Kapster, Tanggal &amp; Jam</h3>
                 <div class="form-row-2">
                   <div class="form-group">
-                    <label for="booking-barber">Barber</label>
+                    <label for="booking-barber">Kapster</label>
                     <select id="booking-barber" class="input-field"></select>
                   </div>
                   <div class="form-group">
-                    <label for="booking-date">Tanggal</label>
+                    <label for="booking-date">Tanggal Reservasi</label>
                     <input type="date" id="booking-date" class="input-field" required />
                   </div>
                 </div>
                 <div class="form-group mt-sm">
-                  <span class="field-label">Slot Jam</span>
+                  <div class="slot-label-row">
+                    <span class="field-label">Pilih Jam Tersedia</span>
+                    <span class="slot-legend">
+                      <span class="legend-dot is-open"></span> Tersedia
+                      <span class="legend-dot is-picked"></span> Dipilih
+                      <span class="legend-dot is-full"></span> Penuh / Tutup
+                    </span>
+                  </div>
                   <div class="slots-grid" id="booking-slots-grid"></div>
                 </div>
               </div>
 
               <div class="form-section">
-                <h3>4. Detail Pelanggan &amp; Catatan Gaya</h3>
+                <h3>4. Detail Pemesan &amp; Catatan Gaya</h3>
                 <div class="form-row-2">
                   <div class="form-group">
-                    <label for="cust-name">Nama Pemesan</label>
-                    <input type="text" id="cust-name" class="input-field" required />
+                    <label for="cust-name">Nama Lengkap</label>
+                    <input type="text" id="cust-name" class="input-field" placeholder="Nama lengkap pemesan" required />
                   </div>
                   <div class="form-group">
                     <label for="cust-phone">Nomor WhatsApp</label>
-                    <input type="tel" id="cust-phone" class="input-field" required />
+                    <input type="tel" id="cust-phone" class="input-field" placeholder="0812xxxxxxxx" required />
                   </div>
                 </div>
                 <div class="form-group mt-sm" id="address-group" hidden>
                   <label for="cust-address">Alamat Lengkap Home Service</label>
-                  <input type="text" id="cust-address" class="input-field" placeholder="Sudirman Residence Tower B Unit 14A" />
+                  <input type="text" id="cust-address" class="input-field" placeholder="Nama gedung/jalan, nomor unit, dan patokan lokasi" />
                 </div>
                 <div class="form-group mt-sm">
-                  <label for="cust-notes">Catatan Gaya Rambut</label>
-                  <input type="text" id="cust-notes" class="input-field" placeholder="Contoh: Executive Pompadour, mid fade rapi" />
+                  <label for="cust-notes">Catatan Khusus untuk Kapster (Opsional)</label>
+                  <input type="text" id="cust-notes" class="input-field" placeholder="Misal: Mid fade rapi, bagian atas dipertahankan" />
                 </div>
               </div>
             </form>
 
             <aside class="card sticky-aside">
-              <h3>Ringkasan Checkout</h3>
+              <h3>Ringkasan Pembayaran</h3>
               <div class="summary-items" id="summary-selected-services"></div>
               <div class="summary-breakdown">
                 <div class="summary-row"><span>Jadwal</span><strong id="summary-schedule">-</strong></div>
                 <div class="summary-row"><span>Subtotal Layanan</span><span id="summary-subtotal">Rp 0</span></div>
-                <div class="summary-row"><span>Biaya Transport</span><span id="summary-transport">Rp 0</span></div>
-                <div class="summary-row"><span>Biaya Platform</span><span id="summary-platform">Rp 2.000</span></div>
-                <div class="summary-row summary-total"><span>Total Bayar</span><strong id="summary-total">Rp 0</strong></div>
+                <div class="summary-row"><span>Biaya Kunjungan</span><span id="summary-transport">Gratis</span></div>
+                <div class="summary-row"><span>Biaya Layanan</span><span id="summary-platform">Rp 2.000</span></div>
+                <div class="summary-row summary-total"><span>Total Pembayaran</span><strong id="summary-total">Rp 0</strong></div>
               </div>
 
               <div class="form-group mt-md">
@@ -289,7 +293,10 @@
               </div>
 
               <div class="status-feedback" id="booking-feedback" role="status" aria-live="polite" hidden></div>
-              <button type="submit" form="booking-form" class="btn btn-primary btn-block mt-md" id="btn-submit-booking">KONFIRMASI PEMBAYARAN</button>
+              <button type="submit" form="booking-form" class="btn btn-primary btn-block mt-md" id="btn-submit-booking">Konfirmasi &amp; Pesan Sekarang</button>
+              <p class="muted-note" style="text-align:center;font-size:0.78rem;margin-top:10px;">
+                Pembayaran QRIS, VA, dan E-Wallet langsung mengonfirmasi slot jadwal Anda secara otomatis.
+              </p>
             </aside>
           </div>
         </section>
@@ -298,15 +305,15 @@
         <section id="panel-cust-ai" class="app-panel" hidden>
           <div class="panel-header">
             <div>
-              <h1>AI Face Scanner</h1>
-              <p class="section-sub">Analisis proporsi wajah untuk menentukan potongan rambut dengan persentase kecocokan tertinggi.</p>
+              <h1>Konsultan Gaya Rambut AI</h1>
+              <p class="section-sub">Temukan model potongan terbaik berdasarkan proporsi wajah Anda, lalu terapkan langsung ke reservasi.</p>
             </div>
           </div>
 
           <div class="split-2-col">
             <div class="card">
-              <h3>Pindai Wajah Anda</h3>
-              <div class="ai-upload-box">
+              <h3>Analisis Proporsi Wajah</h3>
+              <div class="ai-upload-box" id="ai-upload-box">
                 <div class="ai-preview-wrap">
                   <img id="ai-photo-preview" alt="Pratinjau foto wajah" hidden />
                   <div id="ai-photo-placeholder" class="ai-placeholder">
@@ -314,90 +321,90 @@
                       <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
                       <circle cx="12" cy="13" r="4"></circle>
                     </svg>
-                    <p>Unggah foto selfie (diproses lokal) atau pilih bentuk wajah</p>
+                    <p>Unggah foto wajah untuk pemindaian privasi lokal di perangkat Anda, atau pilih karakter bentuk wajah di bawah</p>
                   </div>
                 </div>
-                <label for="ai-photo-input" class="btn btn-outline btn-sm">Pilih Foto Wajah</label>
+                <label for="ai-photo-input" class="btn btn-outline btn-sm">Unggah Foto Wajah</label>
                 <input type="file" id="ai-photo-input" accept="image/*" class="sr-only" />
               </div>
 
               <div class="form-group mt-md">
-                <span class="field-label">Pilih Bentuk Wajah</span>
+                <span class="field-label">Karakter Bentuk Wajah</span>
                 <div class="pill-group" id="face-shape-selector">
                   <button type="button" class="filter-pill is-active" data-shape="OVAL">Oval</button>
-                  <button type="button" class="filter-pill" data-shape="SQUARE">Square</button>
-                  <button type="button" class="filter-pill" data-shape="ROUND">Round</button>
+                  <button type="button" class="filter-pill" data-shape="SQUARE">Square (Persegi)</button>
+                  <button type="button" class="filter-pill" data-shape="ROUND">Round (Bulat)</button>
                   <button type="button" class="filter-pill" data-shape="DIAMOND">Diamond</button>
                 </div>
               </div>
-              <button type="button" class="btn btn-primary btn-block mt-md" id="btn-run-ai-scan">PINDAI &amp; ANALISIS GAYA</button>
+              <button type="button" class="btn btn-primary btn-block mt-md" id="btn-run-ai-scan">Analisis Gaya Rambut Saya</button>
             </div>
 
             <div class="card">
-              <h3>Rekomendasi Gaya Rambut</h3>
+              <h3>Rekomendasi Gaya Personal</h3>
               <div class="ai-result-summary" id="ai-result-summary"></div>
               <div class="ai-recommendations-list" id="ai-recommendations-list"></div>
             </div>
           </div>
         </section>
 
-        <!-- C4: Customer Profile & My Order Tracking -->
+        <!-- C4: Customer Profile & My Orders -->
         <section id="panel-cust-profile" class="app-panel" hidden>
           <div class="panel-header">
             <div>
               <h1>Profil &amp; Pesanan Saya</h1>
-              <p class="section-sub">Pantau status pesanan Anda secara langsung dan lihat e-receipt transaksi.</p>
+              <p class="section-sub">Pantau progres layanan Anda secara real-time, lihat bukti transaksi, atau pesan ulang dengan cepat.</p>
             </div>
           </div>
 
           <div class="card profile-summary-card">
-            <div class="barber-avatar" id="cust-profile-initials">SA</div>
+            <div class="barber-avatar" id="cust-profile-initials">BL</div>
             <div style="flex:1">
-              <h2 id="cust-profile-name">Siska Amelia</h2>
-              <p class="section-sub" id="cust-profile-phone">+628123456789 · Akun Pelanggan</p>
+              <h2 id="cust-profile-name">-</h2>
+              <p class="section-sub" id="cust-profile-phone">-</p>
             </div>
-            <button type="button" class="btn btn-outline btn-sm" data-goto="cust-booking">+ Booking Baru</button>
+            <button type="button" class="btn btn-primary btn-sm" data-goto="cust-booking">+ Reservasi Baru</button>
           </div>
 
           <div class="card mt-md">
-            <h3>Riwayat &amp; Pelacakan Pesanan Saya</h3>
+            <h3>Daftar &amp; Status Pesanan</h3>
             <div id="cust-orders-list" class="orders-card-list mt-sm"></div>
           </div>
         </section>
 
-        <!-- ==================== BARBER / ADMIN PANELS ==================== -->
+        <!-- ==================== MITRA BARBER / ADMIN PANELS ==================== -->
         <!-- B1: Barber Dashboard -->
         <section id="panel-barber-dash" class="app-panel" hidden>
           <div class="panel-header">
             <div class="barber-hero-id">
-              <div class="barber-avatar">MV</div>
+              <div class="barber-avatar" id="barber-dash-avatar">MV</div>
               <div>
                 <h1 id="barber-dash-greeting">Halo, Marco!</h1>
-                <p class="badge-online" id="barber-online-status">● Senior Stylist • Online</p>
+                <p class="badge-online" id="barber-online-status">● Aktif Menerima Pesanan</p>
               </div>
             </div>
-            <button type="button" class="btn btn-outline btn-sm" id="btn-toggle-barber-online">Ubah Status Online</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-toggle-barber-online">Atur Status Kehadiran</button>
           </div>
 
           <div class="gold-hero-card">
             <div class="gold-hero-top">
-              <span>TOTAL PENDAPATAN SELESAI</span>
-              <span class="gold-hero-badge">LIVE SYNC</span>
+              <span>RINGKASAN PENDAPATAN SELESAI</span>
+              <span class="gold-hero-badge">OPERASIONAL CABANG</span>
             </div>
             <div class="gold-hero-amount" id="barber-dash-revenue">Rp 0</div>
             <div class="gold-hero-stats">
-              <div><small>Total Job Selesai</small><strong id="barber-dash-jobs">0 Selesai</strong></div>
+              <div><small>Transaksi Selesai</small><strong id="barber-dash-jobs">0 Order</strong></div>
               <div><small>Antrean Aktif</small><strong id="barber-dash-active">0 Order</strong></div>
-              <div><small>Rating</small><strong>4.9 / 5.0</strong></div>
+              <div><small>Rating Pelanggan</small><strong>4.9 / 5.0</strong></div>
             </div>
           </div>
 
           <div class="section-row mt-lg">
             <div>
-              <h2>Pesanan Aktif (Sekarang)</h2>
-              <p class="section-sub">Kelola antrean booking masuk atau langsung selesaikan dari halaman Job.</p>
+              <h2>Antrean Pesanan Aktif</h2>
+              <p class="section-sub">Kelola pesanan pelanggan yang sedang menunggu atau dalam proses layanan.</p>
             </div>
-            <button type="button" class="btn btn-primary btn-sm" data-goto="barber-job">Buka Halaman Job &amp; Kasir</button>
+            <button type="button" class="btn btn-primary btn-sm" data-goto="barber-job">Buka Kasir &amp; Antrean</button>
           </div>
           <div id="barber-dash-active-list" class="orders-card-list mt-sm"></div>
         </section>
@@ -406,15 +413,15 @@
         <section id="panel-barber-schedule" class="app-panel" hidden>
           <div class="panel-header">
             <div>
-              <h1>Jadwal Barber</h1>
-              <p class="section-sub">Kelola ketersediaan slot jam per tanggal untuk reservasi pelanggan.</p>
+              <h1>Pengaturan Jadwal Kapster</h1>
+              <p class="section-sub">Atur ketersediaan jam layanan setiap kapster untuk mencegah bentrok reservasi.</p>
             </div>
           </div>
 
           <div class="card">
             <div class="form-row-2">
               <div class="form-group">
-                <label for="sched-barber">Pilih Barber</label>
+                <label for="sched-barber">Pilih Kapster</label>
                 <select id="sched-barber" class="input-field"></select>
               </div>
               <div class="form-group">
@@ -422,30 +429,37 @@
                 <input type="date" id="sched-date" class="input-field" />
               </div>
             </div>
-            <p class="muted-note mt-sm">Klik slot jam yang tersedia untuk menutup atau membukanya kembali.</p>
+            <div class="slot-label-row mt-sm">
+              <span class="muted-note">Ketuk slot jam untuk menutup sementara atau membuka kembali.</span>
+              <span class="slot-legend">
+                <span class="legend-dot is-open"></span> Tersedia
+                <span class="legend-dot is-picked"></span> Terisi
+                <span class="legend-dot is-full"></span> Ditutup
+              </span>
+            </div>
             <div class="slots-grid mt-sm" id="pos-schedule-slots"></div>
           </div>
         </section>
 
-        <!-- B3: Barber Job & Quick Walk-In POS -->
+        <!-- B3: Barber Job & Walk-In POS -->
         <section id="panel-barber-job" class="app-panel" hidden>
           <div class="panel-header">
             <div>
-              <h1>Job Aktif &amp; Kasir Walk-In (POS)</h1>
-              <p class="section-sub">Perbarui progres pengerjaan order atau catat pelanggan walk-in langsung ke Laporan Penjualan.</p>
+              <h1>Antrean &amp; Kasir Walk-In (POS)</h1>
+              <p class="section-sub">Catat transaksi pelanggan datang langsung maupun perbarui status layanan reservasi online.</p>
             </div>
           </div>
 
           <form id="pos-walkin-form" class="card">
-            <h3>+ Catat Transaksi Walk-In (Kasir Langsung)</h3>
+            <h3>+ Catat Transaksi Langsung (Walk-In)</h3>
             <div class="form-row-2 mt-sm">
               <div class="form-group">
                 <label for="pos-cust-name">Nama Pelanggan</label>
-                <input type="text" id="pos-cust-name" class="input-field" placeholder="Contoh: Hendra Wijaya" required />
+                <input type="text" id="pos-cust-name" class="input-field" placeholder="Nama pelanggan" required />
               </div>
               <div class="form-group">
-                <label for="pos-cust-phone">No. HP (Opsional)</label>
-                <input type="tel" id="pos-cust-phone" class="input-field" placeholder="0812..." />
+                <label for="pos-cust-phone">Nomor WhatsApp (Opsional)</label>
+                <input type="tel" id="pos-cust-phone" class="input-field" placeholder="0812xxxxxxxx" />
               </div>
             </div>
             <div class="form-row-2 mt-sm">
@@ -454,7 +468,7 @@
                 <select id="pos-service" class="input-field"></select>
               </div>
               <div class="form-group">
-                <label for="pos-barber">Barber Pelaksana</label>
+                <label for="pos-barber">Kapster Pelaksana</label>
                 <select id="pos-barber" class="input-field"></select>
               </div>
             </div>
@@ -469,27 +483,31 @@
                 </select>
               </div>
               <div class="form-group">
-                <label for="pos-status">Status</label>
+                <label for="pos-status">Status Transaksi</label>
                 <select id="pos-status" class="input-field">
-                  <option value="COMPLETED">Langsung Lunas &amp; Selesai</option>
+                  <option value="COMPLETED">Lunas &amp; Selesai</option>
                   <option value="BARBER_ASSIGNED">Masuk Antrean Aktif</option>
                 </select>
               </div>
             </div>
             <div class="pos-walkin-footer">
-              <div><span class="muted-note">Total (incl. platform Rp 2.000): </span><strong class="gold-text" id="pos-walkin-total">Rp 152.000</strong></div>
-              <button type="submit" class="btn btn-primary btn-sm">Simpan Transaksi Kasir</button>
+              <div><span class="muted-note">Total tagihan: </span><strong class="gold-text" id="pos-walkin-total">Rp 152.000</strong></div>
+              <button type="submit" class="btn btn-primary btn-sm" id="btn-pos-submit">Simpan Transaksi</button>
             </div>
           </form>
 
           <div class="card mt-md">
             <div class="section-row">
-              <h3>Daftar Order &amp; Progres Layanan</h3>
-              <div class="pill-group" id="pos-status-filters">
-                <button type="button" class="filter-pill is-active" data-status="ALL">Semua</button>
-                <button type="button" class="filter-pill" data-status="ACTIVE">Aktif</button>
-                <button type="button" class="filter-pill" data-status="COMPLETED">Selesai</button>
-                <button type="button" class="filter-pill" data-status="CANCELLED">Batal</button>
+              <h3>Daftar Pesanan &amp; Progres Layanan</h3>
+              <div class="filter-toolbar">
+                <div class="pill-group" id="pos-status-filters">
+                  <button type="button" class="filter-pill is-active" data-status="ALL">Semua</button>
+                  <button type="button" class="filter-pill" data-status="ACTIVE">Aktif</button>
+                  <button type="button" class="filter-pill" data-status="COMPLETED">Selesai</button>
+                  <button type="button" class="filter-pill" data-status="CANCELLED">Dibatalkan</button>
+                </div>
+                <label class="sr-only" for="pos-search">Cari pesanan</label>
+                <input type="search" id="pos-search" class="input-field input-search-sm" placeholder="Cari kode / nama..." />
               </div>
             </div>
             <div class="table-responsive mt-sm">
@@ -499,7 +517,7 @@
                     <th>Kode</th>
                     <th>Jadwal</th>
                     <th>Pelanggan</th>
-                    <th>Layanan &amp; Barber</th>
+                    <th>Layanan &amp; Kapster</th>
                     <th>Tipe / Bayar</th>
                     <th class="num">Total</th>
                     <th>Status</th>
@@ -512,7 +530,7 @@
           </div>
         </section>
 
-        <!-- B4: Dompet & Laporan Penjualan (Sales Report + Print PDF + Export CSV) -->
+        <!-- B4: Laporan Keuangan & Penjualan -->
         <section id="panel-barber-wallet" class="app-panel" hidden>
           <div class="print-only-header">
             <div>
@@ -527,8 +545,8 @@
 
           <div class="panel-header no-print">
             <div>
-              <h1>Dompet &amp; Laporan Penjualan</h1>
-              <p class="section-sub">Rekap pendapatan barbershop, tren penjualan harian, ekspor Excel CSV, dan cetak PDF resmi.</p>
+              <h1>Laporan Keuangan &amp; Penjualan</h1>
+              <p class="section-sub">Pantau omzet harian, performa layanan dan kapster, ekspor Excel CSV, serta cetak laporan resmi.</p>
             </div>
             <div class="report-actions">
               <button type="button" class="btn btn-sm btn-outline" id="btn-export-csv">Export CSV (Excel)</button>
@@ -536,7 +554,6 @@
             </div>
           </div>
 
-          <!-- Filter Card -->
           <div class="card filter-card no-print">
             <div class="sales-filter-grid">
               <div class="form-group">
@@ -548,7 +565,7 @@
                 <input type="date" id="sales-date-end" class="input-field" />
               </div>
               <div class="form-group">
-                <label for="sales-filter-payment">Metode Bayar</label>
+                <label for="sales-filter-payment">Metode Pembayaran</label>
                 <select id="sales-filter-payment" class="input-field">
                   <option value="ALL">Semua Metode</option>
                   <option value="QRIS">QRIS</option>
@@ -559,7 +576,7 @@
                 </select>
               </div>
               <div class="form-group">
-                <label for="sales-filter-type">Tipe</label>
+                <label for="sales-filter-type">Tipe Layanan</label>
                 <select id="sales-filter-type" class="input-field">
                   <option value="ALL">Semua Tipe</option>
                   <option value="IN_STORE">In-Store</option>
@@ -567,16 +584,16 @@
                 </select>
               </div>
               <div class="form-group">
-                <label for="sales-filter-barber">Barber</label>
+                <label for="sales-filter-barber">Kapster</label>
                 <select id="sales-filter-barber" class="input-field"></select>
               </div>
               <div class="form-group">
-                <label for="sales-search">Cari Kode / Nama</label>
+                <label for="sales-search">Cari Kode / Pelanggan</label>
                 <input type="search" id="sales-search" class="input-field" placeholder="BS-... atau nama..." />
               </div>
             </div>
             <div class="quick-range-bar">
-              <span class="muted-note">Rentang Cepat:</span>
+              <span class="muted-note">Periode Cepat:</span>
               <button type="button" class="filter-pill is-active" data-range="ALL">Semua Waktu</button>
               <button type="button" class="filter-pill" data-range="TODAY">Hari Ini</button>
               <button type="button" class="filter-pill" data-range="7D">7 Hari Terakhir</button>
@@ -584,7 +601,6 @@
             </div>
           </div>
 
-          <!-- KPI Cards -->
           <div class="kpi-grid">
             <div class="card kpi-card">
               <span class="kpi-label">Total Omzet (Selesai / Lunas)</span>
@@ -592,9 +608,9 @@
               <span class="kpi-sub" id="kpi-pending-note">-</span>
             </div>
             <div class="card kpi-card">
-              <span class="kpi-label">Pendapatan Bersih Barber &amp; Toko</span>
+              <span class="kpi-label">Pendapatan Bersih Outlet</span>
               <strong class="kpi-value" id="kpi-net-revenue">Rp 0</strong>
-              <span class="kpi-sub" id="kpi-platform-fee">Biaya platform: Rp 0</span>
+              <span class="kpi-sub" id="kpi-platform-fee">Biaya layanan: Rp 0</span>
             </div>
             <div class="card kpi-card">
               <span class="kpi-label">Volume Transaksi</span>
@@ -602,13 +618,12 @@
               <span class="kpi-sub" id="kpi-tx-breakdown">-</span>
             </div>
             <div class="card kpi-card">
-              <span class="kpi-label">Rata-Rata Nilai Order (AOV)</span>
+              <span class="kpi-label">Rata-Rata Nilai Transaksi</span>
               <strong class="kpi-value" id="kpi-aov">Rp 0</strong>
               <span class="kpi-sub" id="kpi-top-service">Terlaris: -</span>
             </div>
           </div>
 
-          <!-- Charts -->
           <div class="split-2-col mt-md">
             <div class="card">
               <h3>Tren Omzet Harian</h3>
@@ -622,17 +637,16 @@
                   <div class="progress-list" id="service-breakdown-list"></div>
                 </div>
                 <div>
-                  <h4 class="mini-title">Metode Bayar</h4>
+                  <h4 class="mini-title">Metode Pembayaran</h4>
                   <div class="progress-list" id="payment-breakdown-list"></div>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- Ledger -->
           <div class="card mt-md">
             <div class="section-row">
-              <h3>Buku Besar Transaksi Penjualan</h3>
+              <h3>Buku Besar Transaksi</h3>
               <span class="muted-note" id="ledger-count-label">0 transaksi</span>
             </div>
             <div class="table-responsive mt-sm">
@@ -643,7 +657,7 @@
                     <th>Tanggal &amp; Jam</th>
                     <th>Pelanggan</th>
                     <th>Layanan</th>
-                    <th>Barber</th>
+                    <th>Kapster</th>
                     <th>Tipe</th>
                     <th>Bayar</th>
                     <th>Status</th>
@@ -660,7 +674,7 @@
           </div>
 
           <div class="print-only-footer">
-            <div><p>Disiapkan oleh Kasir / Mitra Barber</p><div class="signature-line"></div></div>
+            <div><p>Disiapkan oleh Kasir / Mitra Operasional</p><div class="signature-line"></div></div>
             <div><p>Diketahui oleh Manager Blackstone Barbershop</p><div class="signature-line"></div></div>
           </div>
         </section>
@@ -669,32 +683,39 @@
         <section id="panel-barber-profile" class="app-panel" hidden>
           <div class="panel-header">
             <div>
-              <h1>Profil Mitra Barber</h1>
-              <p class="section-sub">Informasi akun barber, pengaturan data demo, dan manajemen sesi.</p>
+              <h1>Profil Mitra &amp; Cabang</h1>
+              <p class="section-sub">Detail akun operasional kapster dan informasi cabang utama Blackstone Barbershop.</p>
             </div>
           </div>
 
           <div class="card profile-summary-card">
-            <div class="barber-avatar">MV</div>
+            <div class="barber-avatar" id="barber-profile-initials">MV</div>
             <div style="flex:1">
-              <h2>Marco Veratti</h2>
-              <p class="section-sub">Senior Stylist · +628119876543 · 8 Tahun Pengalaman · ★ 4.9 (450 ulasan)</p>
+              <h2 id="barber-profile-name">Marco Veratti</h2>
+              <p class="section-sub" id="barber-profile-meta">Senior Stylist · Cabang Sudirman Tower · ★ 4.9 (450 ulasan pelanggan)</p>
             </div>
           </div>
 
           <div class="card mt-md">
-            <h3>Pengaturan Operasional</h3>
-            <p class="section-sub mt-sm">Kembalikan data booking dan penjualan ke kondisi demo awal kapan saja jika diperlukan sebelum presentasi.</p>
+            <h3>Informasi Cabang &amp; Sesi Akun</h3>
+            <div class="info-grid mt-sm">
+              <div class="info-tile">
+                <span class="muted-note">Lokasi Studio</span>
+                <strong>Sudirman Tower, Jl. Jend. Sudirman Kav. 52–53, Jakarta Selatan</strong>
+              </div>
+              <div class="info-tile">
+                <span class="muted-note">Jam Operasional</span>
+                <strong>Setiap Hari · 09:00 – 21:00 WIB (In-Store &amp; Home Service)</strong>
+              </div>
+            </div>
             <div class="report-actions mt-md">
-              <button type="button" class="btn btn-outline btn-sm" id="btn-reset-demo">Reset Data Demo Awal</button>
-              <button type="button" class="btn btn-primary btn-sm" id="btn-logout-profile">Keluar ke Halaman Login</button>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-logout-profile">Keluar dari Akun</button>
             </div>
           </div>
         </section>
       </main>
     </div>
 
-    <!-- Mobile Bottom Navigation Bar (Matches ResponsiveScaffold bottomNavigationBar) -->
     <nav class="bottom-nav no-print" id="bottom-nav" aria-label="Navigasi bawah mobile"></nav>
   </div>
 
@@ -702,11 +723,12 @@
   <div class="modal-backdrop no-print" id="receipt-modal" hidden role="dialog" aria-modal="true" aria-labelledby="receipt-modal-title">
     <div class="modal-card">
       <div class="modal-header">
-        <h3 id="receipt-modal-title">Struk / E-Receipt Transaksi</h3>
+        <h3 id="receipt-modal-title">Bukti Transaksi Blackstone</h3>
         <button type="button" class="btn btn-sm btn-ghost" id="btn-close-receipt">Tutup</button>
       </div>
       <div class="receipt-body" id="receipt-modal-body"></div>
       <div class="modal-footer">
+        <button type="button" class="btn btn-sm btn-outline" id="btn-print-receipt">Cetak / Simpan</button>
         <button type="button" class="btn btn-sm btn-primary" id="btn-receipt-ok">Selesai</button>
       </div>
     </div>
@@ -714,6 +736,6 @@
 
   <div class="toast no-print" id="app-toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="app.js?v=4" defer></script>
+  <script src="app.js?v=5" defer></script>
 </body>
 </html>

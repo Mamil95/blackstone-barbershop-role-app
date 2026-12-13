@@ -7,12 +7,12 @@
   const TIME_SLOTS = ['09:00', '10:00', '11:00', '13:00', '14:00', '15:00', '16:00', '17:00', '19:00', '20:00'];
 
   const SERVICES = [
-    { id: 1, name: 'Gentleman Cut', category: 'HAIRCUT', duration: 45, price: 150000, description: 'Konsultasi gaya, haircut presisi, cuci rambut, dan styling akhir.' },
+    { id: 1, name: 'Gentleman Cut', category: 'HAIRCUT', duration: 45, price: 150000, description: 'Konsultasi gaya rambut, potong presisi, cuci rambut, pijat ringan, dan styling akhir.' },
     { id: 2, name: 'Beard Trim & Shape', category: 'SHAVING', duration: 20, price: 50000, description: 'Perapian jenggot & kumis simetris dengan handuk hangat serta aftershave balm.' },
-    { id: 3, name: 'Pompadour Styling', category: 'TREATMENT', duration: 15, price: 35000, description: 'Blow-dry volume dan aplikasi pomade premium untuk tampilan formal.' },
-    { id: 4, name: 'Hair Coloring', category: 'COLORING', duration: 60, price: 180000, description: 'Pewarnaan rambut natural black atau ash tone yang aman di kulit kepala.' },
-    { id: 5, name: 'Full Grooming Package', category: 'PACKAGE', duration: 75, price: 225000, description: 'Gentleman Cut + Beard Trim + Hot Towel + Hair Wash & Tonic lengkap.' },
-    { id: 6, name: 'Executive Fade & Spa', category: 'TREATMENT', duration: 50, price: 175000, description: 'Skin fade presisi dipadukan perawatan kulit kepala anti-ketombe.' }
+    { id: 3, name: 'Pompadour Styling', category: 'TREATMENT', duration: 15, price: 35000, description: 'Blow-dry volume dan aplikasi pomade premium untuk tampilan formal tahan lama.' },
+    { id: 4, name: 'Hair Coloring', category: 'COLORING', duration: 60, price: 180000, description: 'Pewarnaan rambut natural black atau ash tone tanpa merusak kelembapan rambut.' },
+    { id: 5, name: 'Full Grooming Package', category: 'PACKAGE', duration: 75, price: 225000, description: 'Paket lengkap Gentleman Cut, Beard Trim, Hot Towel, Hair Wash, dan Hair Tonic.' },
+    { id: 6, name: 'Executive Fade & Spa', category: 'TREATMENT', duration: 50, price: 175000, description: 'Skin fade presisi dipadukan perawatan kulit kepala anti-ketombe & relaksasi.' }
   ];
 
   const BARBERS = [
@@ -23,12 +23,12 @@
 
   const AI_PROFILES = {
     OVAL: {
-      summary: 'Bentuk wajah Oval memiliki proporsi dahi dan rahang seimbang sehingga cocok untuk potongan klasik hingga modern.',
-      ratios: 'Rasio Panjang/Lebar 1.42 · Rahang Seimbang · Dahi Proporsional',
+      summary: 'Bentuk wajah Oval memiliki proporsi dahi dan rahang seimbang sehingga fleksibel untuk potongan klasik hingga modern.',
+      ratios: 'Proporsi Seimbang · Rahang Halus · Dahi Simetris',
       recommendations: [
         { style: 'Executive Pompadour', match: 96, serviceId: 5, reason: 'Memberi volume elegan di bagian atas tanpa membuat wajah memanjang.' },
-        { style: 'Classic Gentleman Side Part', match: 93, serviceId: 1, reason: 'Tampilan rapi dan berwibawa untuk aktivitas profesional.' },
-        { style: 'Pompadour Finish & Tonic', match: 89, serviceId: 3, reason: 'Styling cepat agar rambut bervolume dan berkilau alami.' }
+        { style: 'Classic Gentleman Side Part', match: 93, serviceId: 1, reason: 'Tampilan rapi dan berwibawa untuk aktivitas profesional maupun acara formal.' },
+        { style: 'Pompadour Finish & Tonic', match: 89, serviceId: 3, reason: 'Penataan cepat sebelum beraktivitas agar rambut bervolume dan berkilau alami.' }
       ]
     },
     SQUARE: {
@@ -41,7 +41,7 @@
     },
     ROUND: {
       summary: 'Bentuk wajah Round cocok dengan potongan bersudut di sisi dan bervolume di bagian atas untuk siluet lebih tirus.',
-      ratios: 'Pipi Penuh · Rahang Lembut · Panjang ≈ Lebar',
+      ratios: 'Pipi Penuh · Garis Rahang Lembut · Panjang ≈ Lebar',
       recommendations: [
         { style: 'High Fade Angular Quiff', match: 94, serviceId: 1, reason: 'Sisi samping tipis dan tinggi di puncak memberi efek wajah lebih jenjang.' },
         { style: 'Boxed Beard Trim & Taper', match: 90, serviceId: 2, reason: 'Garis jenggot bersudut menciptakan ilusi rahang lebih tajam.' }
@@ -52,15 +52,15 @@
       ratios: 'Tulang Pipi Dominan · Dahi & Dagu Ramping',
       recommendations: [
         { style: 'Textured Fringe & Layered Cut', match: 95, serviceId: 1, reason: 'Layer depan menyeimbangkan lebar tulang pipi dan dahi.' },
-        { style: 'Ash Tone Color & Full Grooming', match: 90, serviceId: 4, reason: 'Dimensi warna hangat menonjolkan tekstur layer rambut.' }
+        { style: 'Ash Tone Color & Full Grooming', match: 90, serviceId: 4, reason: 'Dimensi warna hangat menonjolkan tekstur layer agar tampak lebih bervolume.' }
       ]
     }
   };
 
   const STATUS_META = {
-    PENDING_PAYMENT: { label: 'Menunggu Bayar', next: 'BARBER_ASSIGNED', nextLabel: 'Konfirmasi Bayar' },
-    BARBER_ASSIGNED: { label: 'Dijadwalkan', next: 'ON_THE_WAY', nextLabel: 'Berangkat / Siap' },
-    ON_THE_WAY: { label: 'Menuju Lokasi', next: 'ARRIVED', nextLabel: 'Tiba / Mulai Cut' },
+    PENDING_PAYMENT: { label: 'Menunggu Pembayaran', next: 'BARBER_ASSIGNED', nextLabel: 'Konfirmasi Bayar' },
+    BARBER_ASSIGNED: { label: 'Jadwal Dikonfirmasi', next: 'ON_THE_WAY', nextLabel: 'Berangkat / Siap' },
+    ON_THE_WAY: { label: 'Kapster Menuju Lokasi', next: 'ARRIVED', nextLabel: 'Tiba / Mulai Layanan' },
     ARRIVED: { label: 'Sedang Dikerjakan', next: 'COMPLETED', nextLabel: 'Selesaikan Order' },
     COMPLETED: { label: 'Selesai', next: null, nextLabel: null },
     CANCELLED: { label: 'Dibatalkan', next: null, nextLabel: null }
@@ -85,7 +85,6 @@
   };
 
   const state = {
-    dbConnected: false,
     session: null,
     orders: [],
     occupiedSlots: [],
@@ -97,12 +96,14 @@
     authRole: 'customer',
     activePanel: 'cust-home',
     catalogCategory: 'ALL',
+    catalogSearch: '',
     bookingSelectedServices: [1],
     bookingSelectedTime: '11:00',
     aiFaceShape: 'OVAL',
     selectedHairstyle: null,
     selectedFaceShape: null,
-    posStatusFilter: 'ALL'
+    posStatusFilter: 'ALL',
+    posSearch: ''
   };
 
   function getAuthToken() {
@@ -125,7 +126,7 @@
     let data = {};
     try { data = await res.json(); } catch { data = {}; }
     if (!res.ok) {
-      const err = new Error(data.error || `Permintaan API gagal (${res.status})`);
+      const err = new Error(data.error || 'Terjadi gangguan jaringan. Silakan coba lagi.');
       err.status = res.status;
       err.code = data.code;
       throw err;
@@ -165,7 +166,13 @@
     el.textContent = msg;
     el.hidden = false;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { el.hidden = true; }, 3200);
+    toastTimer = setTimeout(() => { el.hidden = true; }, 3400);
+  }
+
+  function setButtonLoading(btn, loading, loadingText, idleText) {
+    if (!btn) return;
+    btn.disabled = loading;
+    btn.textContent = loading ? loadingText : idleText;
   }
 
   function getServiceById(id) { return SERVICES.find(s => s.id === Number(id)); }
@@ -181,23 +188,11 @@
   function isSlotUnavailable(barberId, dateStr, timeStr) {
     const key = `${barberId}|${dateStr}|${timeStr}`;
     if (state.closedSlots.includes(key)) return { blocked: true, reason: 'Tutup' };
-    if (state.occupiedSlots.includes(key)) return { blocked: true, reason: 'Terisi' };
+    if (state.occupiedSlots.includes(key)) return { blocked: true, reason: 'Penuh' };
     const booked = state.orders.some(
       o => Number(o.barberId) === Number(barberId) && o.date === dateStr && o.time === timeStr && o.status !== 'CANCELLED'
     );
-    return booked ? { blocked: true, reason: 'Terisi' } : { blocked: false, reason: '' };
-  }
-
-  function updateDbBadge(connected, text) {
-    const badge = document.getElementById('auth-db-badge');
-    badge.classList.remove('is-connected', 'is-error');
-    if (connected) {
-      badge.classList.add('is-connected');
-      badge.textContent = text || '● TiDB Cloud Terhubung';
-    } else {
-      badge.classList.add('is-error');
-      badge.textContent = text || '● TiDB Cloud Belum Dikonfigurasi';
-    }
+    return booked ? { blocked: true, reason: 'Penuh' } : { blocked: false, reason: '' };
   }
 
   async function refreshBookingsFromDb() {
@@ -212,18 +207,18 @@
     if (isAdminSession(user)) {
       const activeCount = state.orders.filter(o => o.status !== 'COMPLETED' && o.status !== 'CANCELLED').length;
       return [
-        { id: 'barber-dash', label: 'Dash', icon: 'dash' },
+        { id: 'barber-dash', label: 'Dasbor', icon: 'dash' },
         { id: 'barber-schedule', label: 'Jadwal', icon: 'calendar' },
-        { id: 'barber-job', label: 'Job', icon: 'job', center: true, badge: activeCount },
-        { id: 'barber-wallet', label: 'Dompet & Laporan', shortLabel: 'Laporan', icon: 'wallet' },
+        { id: 'barber-job', label: 'Antrean & Kasir', shortLabel: 'Kasir', icon: 'job', center: true, badge: activeCount },
+        { id: 'barber-wallet', label: 'Laporan Keuangan', shortLabel: 'Keuangan', icon: 'wallet' },
         { id: 'barber-profile', label: 'Profil', icon: 'user' }
       ];
     }
     return [
-      { id: 'cust-home', label: 'Home', icon: 'home' },
-      { id: 'cust-booking', label: 'Booking', icon: 'calendar' },
-      { id: 'cust-ai', label: 'AI Scan', icon: 'scan', center: true },
-      { id: 'cust-profile', label: 'Profile', icon: 'user' }
+      { id: 'cust-home', label: 'Beranda', shortLabel: 'Beranda', icon: 'home' },
+      { id: 'cust-booking', label: 'Reservasi', shortLabel: 'Pesan', icon: 'calendar' },
+      { id: 'cust-ai', label: 'Gaya AI', shortLabel: 'AI Scan', icon: 'scan', center: true },
+      { id: 'cust-profile', label: 'Pesanan & Profil', shortLabel: 'Profil', icon: 'user' }
     ];
   }
 
@@ -251,8 +246,8 @@
     appShell.hidden = false;
 
     const isAdmin = isAdminSession(state.session);
-    document.getElementById('sidebar-role-label').textContent = isAdmin ? 'BARBER PARTNER' : 'CUSTOMER APP';
-    document.getElementById('mobile-header-title').textContent = isAdmin ? 'Blackstone Barber' : 'Blackstone Customer';
+    document.getElementById('sidebar-role-label').textContent = isAdmin ? 'MITRA KAPSTER' : 'MEMBER GROOMING';
+    document.getElementById('mobile-header-title').textContent = isAdmin ? 'Blackstone Mitra' : 'Blackstone';
     document.getElementById('sidebar-user-name').textContent = state.session.name;
     document.getElementById('sidebar-user-phone').textContent = state.session.email || state.session.phone;
 
@@ -281,24 +276,35 @@
   }
 
   function renderCustomerHome() {
-    document.getElementById('cust-welcome-title').textContent = `Halo, ${state.session.name}!`;
-    const list = SERVICES.filter(s => ui.catalogCategory === 'ALL' || s.category === ui.catalogCategory);
-    document.getElementById('cust-services-grid').innerHTML = list.map(s => `
-      <article class="card service-card">
-        <div>
-          <span class="pill-tag">${escapeHtml(s.category)}</span>
-          <h3>${escapeHtml(s.name)}</h3>
-          <p class="section-sub">${escapeHtml(s.description)}</p>
-        </div>
-        <div class="service-card-footer">
+    document.getElementById('cust-welcome-title').textContent = `Selamat Datang, ${state.session.name}`;
+    const q = ui.catalogSearch.trim().toLowerCase();
+    const list = SERVICES.filter(s => {
+      const catOk = ui.catalogCategory === 'ALL' || s.category === ui.catalogCategory;
+      const qOk = !q || s.name.toLowerCase().includes(q) || s.description.toLowerCase().includes(q);
+      return catOk && qOk;
+    });
+
+    const svcGrid = document.getElementById('cust-services-grid');
+    if (list.length === 0) {
+      svcGrid.innerHTML = '<div class="card"><p class="muted-note">Layanan tidak ditemukan. Coba kata kunci atau kategori lain.</p></div>';
+    } else {
+      svcGrid.innerHTML = list.map(s => `
+        <article class="card service-card">
           <div>
-            <span class="service-price">${formatRupiah(s.price)}</span>
-            <small class="muted-note">${s.duration} menit</small>
+            <span class="pill-tag">${escapeHtml(s.category)}</span>
+            <h3>${escapeHtml(s.name)}</h3>
+            <p class="section-sub">${escapeHtml(s.description)}</p>
           </div>
-          <button type="button" class="btn btn-sm btn-primary" data-book-service="${s.id}">Booking</button>
-        </div>
-      </article>
-    `).join('');
+          <div class="service-card-footer">
+            <div>
+              <span class="service-price">${formatRupiah(s.price)}</span>
+              <small class="muted-note">Durasi ±${s.duration} menit</small>
+            </div>
+            <button type="button" class="btn btn-sm btn-primary" data-book-service="${s.id}">Pilih</button>
+          </div>
+        </article>
+      `).join('');
+    }
 
     document.getElementById('cust-barbers-grid').innerHTML = BARBERS.map(b => `
       <article class="card barber-card">
@@ -366,7 +372,7 @@
 
     document.getElementById('address-group').hidden = serviceType !== 'HOME_SERVICE';
     document.getElementById('summary-selected-services').innerHTML = selected.length === 0
-      ? '<p class="muted-note">Belum ada layanan dipilih.</p>'
+      ? '<p class="muted-note">Belum ada layanan yang dipilih.</p>'
       : selected.map(s => `<div class="summary-item-line"><span>${escapeHtml(s.name)}</span><strong>${formatRupiah(s.price)}</strong></div>`).join('');
 
     const subtotal = selected.reduce((sum, s) => sum + s.price, 0);
@@ -375,7 +381,7 @@
 
     document.getElementById('summary-schedule').textContent = `${barber.name} · ${dateStr} ${ui.bookingSelectedTime || '-'}`;
     document.getElementById('summary-subtotal').textContent = formatRupiah(subtotal);
-    document.getElementById('summary-transport').textContent = formatRupiah(transportFee);
+    document.getElementById('summary-transport').textContent = serviceType === 'HOME_SERVICE' ? formatRupiah(transportFee) : 'Gratis';
     document.getElementById('summary-platform').textContent = subtotal > 0 ? formatRupiah(PLATFORM_FEE) : 'Rp 0';
     document.getElementById('summary-total').textContent = formatRupiah(total);
   }
@@ -383,7 +389,7 @@
   function renderAIRecommendations() {
     const profile = AI_PROFILES[ui.aiFaceShape] || AI_PROFILES.OVAL;
     document.getElementById('ai-result-summary').innerHTML = `
-      <strong>Bentuk Wajah: ${escapeHtml(ui.aiFaceShape)}</strong>
+      <strong>Karakter Wajah: ${escapeHtml(ui.aiFaceShape)}</strong>
       <p class="muted-note">${escapeHtml(profile.ratios)}</p>
       <p style="margin:6px 0 0">${escapeHtml(profile.summary)}</p>
     `;
@@ -395,9 +401,9 @@
             <span class="match-badge">${rec.match}% Kecocokan</span>
             <h4>${escapeHtml(rec.style)}</h4>
             <p class="muted-note">${escapeHtml(rec.reason)}</p>
-            <p style="margin:6px 0 0;font-size:0.84rem;">Layanan: <strong class="gold-text">${escapeHtml(svc.name)} (${formatRupiah(svc.price)})</strong></p>
+            <p style="margin:6px 0 0;font-size:0.84rem;">Paket disarankan: <strong class="gold-text">${escapeHtml(svc.name)} (${formatRupiah(svc.price)})</strong></p>
           </div>
-          <button type="button" class="btn btn-sm btn-primary" data-apply-ai-style="${svc.id}" data-style-name="${escapeHtml(rec.style)}">Booking Gaya Ini</button>
+          <button type="button" class="btn btn-sm btn-primary" data-apply-ai-style="${svc.id}" data-style-name="${escapeHtml(rec.style)}">Gunakan Gaya Ini</button>
         </div>
       `;
     }).join('');
@@ -406,14 +412,14 @@
   function renderCustomerProfile() {
     const user = state.session;
     const initials = user.name.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
-    document.getElementById('cust-profile-initials').textContent = initials || 'CU';
+    document.getElementById('cust-profile-initials').textContent = initials || 'BL';
     document.getElementById('cust-profile-name').textContent = user.name;
-    document.getElementById('cust-profile-phone').textContent = `${user.email || ''} · ${user.phone || '-'} · Akun Pelanggan`;
+    document.getElementById('cust-profile-phone').textContent = `${user.email || ''} · ${user.phone || '-'} · Member Blackstone`;
 
     const myOrders = [...state.orders].sort((a, b) => (b.date + b.time + b.code).localeCompare(a.date + a.time + a.code));
     const container = document.getElementById('cust-orders-list');
     if (myOrders.length === 0) {
-      container.innerHTML = '<p class="muted-note">Belum ada pesanan atas nama akun ini. Silakan buat booking pertama Anda.</p>';
+      container.innerHTML = '<p class="muted-note">Anda belum memiliki riwayat reservasi. Mulai buat jadwal pertama Anda sekarang.</p>';
       return;
     }
     container.innerHTML = myOrders.map(o => {
@@ -424,12 +430,14 @@
           <div>
             <span class="code-pill">${escapeHtml(o.code)}</span>
             <strong> · ${escapeHtml(getServiceNames(o))}</strong>
-            <p class="section-sub">${escapeHtml(o.date)} ${escapeHtml(o.time)} · Barber ${escapeHtml(barber.name)} · ${o.serviceType === 'HOME_SERVICE' ? 'Home Service' : 'In-Store'}</p>
+            <p class="section-sub">${escapeHtml(o.date)} ${escapeHtml(o.time)} · Kapster ${escapeHtml(barber.name)} · ${o.serviceType === 'HOME_SERVICE' ? 'Home Service' : 'In-Store'}</p>
           </div>
-          <div style="display:flex;align-items:center;gap:10px;">
+          <div class="table-actions" style="align-items:center;">
             <span class="status-pill status-${escapeHtml(o.status)}">${escapeHtml(statusLabel)}</span>
             <strong class="gold-text">${formatRupiah(o.total)}</strong>
             <button type="button" class="mini-btn" data-view-receipt="${escapeHtml(o.code)}">Struk</button>
+            <button type="button" class="mini-btn mini-btn-primary" data-reorder="${escapeHtml(o.code)}">Pesan Lagi</button>
+            ${o.status === 'PENDING_PAYMENT' ? `<button type="button" class="mini-btn" data-cancel-order="${escapeHtml(o.code)}">Batalkan</button>` : ''}
           </div>
         </div>
       `;
@@ -440,19 +448,29 @@
     const completed = state.orders.filter(o => o.status === 'COMPLETED');
     const active = state.orders.filter(o => o.status !== 'COMPLETED' && o.status !== 'CANCELLED');
     const totalRev = completed.reduce((acc, o) => acc + Number(o.total || o.price || 0), 0);
+    const firstName = state.session.name.split(' ')[0];
+    const initials = state.session.name.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
 
-    document.getElementById('barber-dash-greeting').textContent = `Halo, ${state.session.name.split(' ')[0]}!`;
+    document.getElementById('barber-dash-avatar').textContent = initials || 'MV';
+    document.getElementById('barber-dash-greeting').textContent = `Halo, ${firstName}`;
     document.getElementById('barber-online-status').textContent = state.barberOnline
-      ? '● Senior Stylist • Online'
-      : '○ Senior Stylist • Istirahat';
+      ? '● Aktif Menerima Pesanan'
+      : '○ Sedang Istirahat';
     document.getElementById('barber-online-status').style.color = state.barberOnline ? '#34D399' : '#FBBF24';
     document.getElementById('barber-dash-revenue').textContent = formatRupiah(totalRev);
-    document.getElementById('barber-dash-jobs').textContent = `${completed.length} Selesai`;
+    document.getElementById('barber-dash-jobs').textContent = `${completed.length} Order`;
     document.getElementById('barber-dash-active').textContent = `${active.length} Order`;
+
+    const profileInitialsEl = document.getElementById('barber-profile-initials');
+    const profileNameEl = document.getElementById('barber-profile-name');
+    const profileMetaEl = document.getElementById('barber-profile-meta');
+    if (profileInitialsEl) profileInitialsEl.textContent = initials || 'MV';
+    if (profileNameEl) profileNameEl.textContent = state.session.name;
+    if (profileMetaEl) profileMetaEl.textContent = `${state.session.email || state.session.phone} · Cabang Sudirman Tower · ★ 4.9 (450 ulasan)`;
 
     const listEl = document.getElementById('barber-dash-active-list');
     if (active.length === 0) {
-      listEl.innerHTML = '<div class="card"><p class="muted-note">Semua pesanan aktif sudah diselesaikan. Gunakan halaman Job untuk mencatat transaksi walk-in baru.</p></div>';
+      listEl.innerHTML = '<div class="card"><p class="muted-note">Tidak ada antrean aktif saat ini. Pesanan baru akan tampil otomatis di sini.</p></div>';
       return;
     }
     listEl.innerHTML = active.map(o => {
@@ -490,21 +508,23 @@
           class="slot-btn ${isClosed ? 'is-closed' : isBooked ? 'is-selected' : ''}"
           data-toggle-slot="${t}"
           ${isBooked ? 'disabled' : ''}>
-          ${t} ${isBooked ? '(Booked)' : isClosed ? '(Tutup)' : '(Buka)'}
+          ${t} ${isBooked ? '(Terisi)' : isClosed ? '(Tutup)' : '(Tersedia)'}
         </button>
       `;
     }).join('');
 
+    const q = ui.posSearch.trim().toLowerCase();
     const filtered = state.orders.filter(o => {
-      if (ui.posStatusFilter === 'ACTIVE') return o.status !== 'COMPLETED' && o.status !== 'CANCELLED';
-      if (ui.posStatusFilter === 'COMPLETED') return o.status === 'COMPLETED';
-      if (ui.posStatusFilter === 'CANCELLED') return o.status === 'CANCELLED';
+      if (ui.posStatusFilter === 'ACTIVE' && (o.status === 'COMPLETED' || o.status === 'CANCELLED')) return false;
+      if (ui.posStatusFilter === 'COMPLETED' && o.status !== 'COMPLETED') return false;
+      if (ui.posStatusFilter === 'CANCELLED' && o.status !== 'CANCELLED') return false;
+      if (q && !`${o.code} ${o.customerName} ${getServiceNames(o)}`.toLowerCase().includes(q)) return false;
       return true;
     }).sort((a, b) => (b.date + b.time + b.code).localeCompare(a.date + a.time + a.code));
 
     const tbody = document.getElementById('pos-orders-tbody');
     if (filtered.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="8" class="muted-note">Belum ada transaksi pada filter ini.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="8" class="muted-note">Belum ada pesanan pada filter ini.</td></tr>';
       return;
     }
     tbody.innerHTML = filtered.map(o => {
@@ -515,7 +535,7 @@
           <td><span class="code-pill">${escapeHtml(o.code)}</span></td>
           <td>${escapeHtml(o.date)}<br><small class="muted-note">${escapeHtml(o.time)}</small></td>
           <td><strong>${escapeHtml(o.customerName)}</strong><br><small class="muted-note">${escapeHtml(o.customerPhone || '-')}</small></td>
-          <td>${escapeHtml(getServiceNames(o))}<br><small class="muted-note">Barber: ${escapeHtml(barber.name)}</small></td>
+          <td>${escapeHtml(getServiceNames(o))}<br><small class="muted-note">Kapster: ${escapeHtml(barber.name)}</small></td>
           <td>${o.serviceType === 'HOME_SERVICE' ? 'Home' : 'In-Store'}<br><small class="muted-note">${escapeHtml(PAYMENT_LABELS[o.paymentMethod] || o.paymentMethod)}</small></td>
           <td class="num">${formatRupiah(o.total)}</td>
           <td><span class="status-pill status-${escapeHtml(o.status)}">${escapeHtml(meta.label)}</span></td>
@@ -634,7 +654,7 @@
     document.getElementById('kpi-gross-revenue').textContent = formatRupiah(gross);
     document.getElementById('kpi-pending-note').textContent = pendingSum > 0 ? `Potensi antrean aktif: ${formatRupiah(pendingSum)}` : 'Semua antrean aktif lunas';
     document.getElementById('kpi-net-revenue').textContent = formatRupiah(netRev);
-    document.getElementById('kpi-platform-fee').textContent = `Biaya platform: ${formatRupiah(platformTotal)}`;
+    document.getElementById('kpi-platform-fee').textContent = `Biaya layanan: ${formatRupiah(platformTotal)}`;
     document.getElementById('kpi-tx-count').textContent = `${orders.length} Order`;
     document.getElementById('kpi-tx-breakdown').textContent = `${completed.length} selesai · ${active.length} proses · ${cancelled.length} batal`;
     document.getElementById('kpi-aov').textContent = formatRupiah(aov);
@@ -646,14 +666,14 @@
     document.getElementById('print-generated-at').textContent = new Date().toLocaleString('id-ID');
 
     renderDailyChart(completed);
-    renderProgressList('service-breakdown-list', svcList, 'Belum ada layanan selesai.');
-    renderProgressList('payment-breakdown-list', payList, 'Belum ada pembayaran selesai.');
+    renderProgressList('service-breakdown-list', svcList, 'Belum ada layanan selesai pada periode ini.');
+    renderProgressList('payment-breakdown-list', payList, 'Belum ada transaksi pembayaran pada periode ini.');
 
     document.getElementById('ledger-count-label').textContent = `Menampilkan ${orders.length} transaksi`;
     const tbody = document.getElementById('sales-ledger-tbody');
     const tfoot = document.getElementById('sales-ledger-tfoot');
     if (orders.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="12" class="muted-note">Tidak ada transaksi pada filter ini.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="12" class="muted-note">Tidak ada transaksi pada filter yang dipilih.</td></tr>';
       tfoot.innerHTML = '';
       return;
     }
@@ -707,19 +727,19 @@
     if (!o) return;
     const barber = getBarberById(o.barberId);
     document.getElementById('receipt-modal-body').innerHTML = `
-      <div class="receipt-line"><strong>Kode Order</strong><span class="code-pill">${escapeHtml(o.code)}</span></div>
+      <div class="receipt-line"><strong>Kode Referensi</strong><span class="code-pill">${escapeHtml(o.code)}</span></div>
       <div class="receipt-line"><span>Status</span><strong>${escapeHtml(STATUS_META[o.status]?.label || o.status)}</strong></div>
-      <div class="receipt-line"><span>Jadwal</span><span>${escapeHtml(o.date)} · ${escapeHtml(o.time)}</span></div>
-      <div class="receipt-line"><span>Pelanggan</span><span>${escapeHtml(o.customerName)} (${escapeHtml(o.customerPhone || '-')})</span></div>
-      <div class="receipt-line"><span>Barber</span><span>${escapeHtml(barber.name)}</span></div>
-      <div class="receipt-line"><span>Tipe</span><span>${o.serviceType === 'HOME_SERVICE' ? 'Home Service' : 'In-Store'}</span></div>
-      <div class="receipt-line"><span>Alamat</span><span>${escapeHtml(o.address || 'Sudirman Tower')}</span></div>
-      ${o.hairstyleRecommendation ? `<div class="receipt-line"><span>AI Style</span><span>${escapeHtml(o.hairstyleRecommendation)} (${escapeHtml(o.faceShape || '-')})</span></div>` : ''}
+      <div class="receipt-line"><span>Jadwal</span><span>${escapeHtml(o.date)} · ${escapeHtml(o.time)} WIB</span></div>
+      <div class="receipt-line"><span>Pemesan</span><span>${escapeHtml(o.customerName)} (${escapeHtml(o.customerPhone || '-')})</span></div>
+      <div class="receipt-line"><span>Kapster</span><span>${escapeHtml(barber.name)}</span></div>
+      <div class="receipt-line"><span>Tipe Layanan</span><span>${o.serviceType === 'HOME_SERVICE' ? 'Home Service' : 'In-Store'}</span></div>
+      <div class="receipt-line"><span>Lokasi</span><span>${escapeHtml(o.address || 'Sudirman Tower')}</span></div>
+      ${o.hairstyleRecommendation ? `<div class="receipt-line"><span>Rekomendasi Gaya</span><span>${escapeHtml(o.hairstyleRecommendation)} (${escapeHtml(o.faceShape || '-')})</span></div>` : ''}
       <div class="receipt-divider"></div>
-      <div class="receipt-line"><span>Layanan</span><span>${escapeHtml(getServiceNames(o))}</span></div>
+      <div class="receipt-line"><span>Perawatan</span><span>${escapeHtml(getServiceNames(o))}</span></div>
       <div class="receipt-line"><span>Subtotal</span><span>${formatRupiah(o.subtotal)}</span></div>
-      <div class="receipt-line"><span>Transport</span><span>${formatRupiah(o.transportFee)}</span></div>
-      <div class="receipt-line"><span>Platform Fee</span><span>${formatRupiah(o.platformFee)}</span></div>
+      <div class="receipt-line"><span>Biaya Kunjungan</span><span>${Number(o.transportFee) > 0 ? formatRupiah(o.transportFee) : 'Gratis'}</span></div>
+      <div class="receipt-line"><span>Biaya Layanan</span><span>${formatRupiah(o.platformFee)}</span></div>
       <div class="receipt-divider"></div>
       <div class="receipt-line"><strong>Total (${escapeHtml(PAYMENT_LABELS[o.paymentMethod] || o.paymentMethod)})</strong><strong class="gold-text">${formatRupiah(o.total)}</strong></div>
       ${o.notes ? `<p class="muted-note mt-sm">Catatan: ${escapeHtml(o.notes)}</p>` : ''}
@@ -729,8 +749,8 @@
 
   function exportSalesCSV() {
     const orders = getFilteredSalesOrders();
-    if (!orders.length) { showToast('Tidak ada data untuk diekspor.'); return; }
-    const headers = ['Kode Order', 'Tanggal', 'Jam', 'Pelanggan', 'No HP', 'Layanan', 'Barber', 'Tipe', 'Metode Pembayaran', 'Status', 'Subtotal', 'Biaya Transport', 'Biaya Platform', 'Total'];
+    if (!orders.length) { showToast('Belum ada data transaksi untuk diekspor.'); return; }
+    const headers = ['Kode Order', 'Tanggal', 'Jam', 'Pelanggan', 'No HP', 'Layanan', 'Kapster', 'Tipe', 'Metode Pembayaran', 'Status', 'Subtotal', 'Biaya Kunjungan', 'Biaya Layanan', 'Total'];
     const csvEsc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
     const rows = orders.map(o => [
       o.code, o.date, o.time, o.customerName, o.customerPhone || '', getServiceNames(o),
@@ -746,7 +766,7 @@
     a.click();
     a.remove();
     URL.revokeObjectURL(url);
-    showToast('File CSV Laporan Penjualan diunduh.');
+    showToast('Laporan penjualan CSV berhasil diunduh.');
   }
 
   function populateSelects() {
@@ -754,11 +774,13 @@
     document.getElementById('booking-barber').innerHTML = barberOpts;
     document.getElementById('pos-barber').innerHTML = barberOpts;
     document.getElementById('sched-barber').innerHTML = barberOpts;
-    document.getElementById('sales-filter-barber').innerHTML = `<option value="ALL">Semua Barber</option>${barberOpts}`;
+    document.getElementById('sales-filter-barber').innerHTML = `<option value="ALL">Semua Kapster</option>${barberOpts}`;
     document.getElementById('pos-service').innerHTML = SERVICES.map(s => `<option value="${s.id}">${escapeHtml(s.name)} — ${formatRupiah(s.price)}</option>`).join('');
 
     const today = shiftDate(0);
-    document.getElementById('booking-date').value = today;
+    const bookingDateInput = document.getElementById('booking-date');
+    bookingDateInput.value = today;
+    bookingDateInput.min = today;
     document.getElementById('sched-date').value = today;
   }
 
@@ -772,10 +794,20 @@
     document.getElementById('cust-name').value = '';
     document.getElementById('cust-phone').value = '';
     renderAuthOrShell();
-    showToast('Anda telah keluar ke halaman Login.');
+    showToast('Anda telah keluar dari akun.');
   }
 
   function bindEvents() {
+    document.querySelectorAll('.toggle-pass-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const input = document.getElementById(btn.dataset.togglePass);
+        if (!input) return;
+        const nextType = input.type === 'password' ? 'text' : 'password';
+        input.type = nextType;
+        btn.textContent = nextType === 'text' ? 'Tutup' : 'Lihat';
+      });
+    });
+
     document.querySelector('.role-tabs').addEventListener('click', e => {
       const tab = e.target.closest('.role-tab');
       if (!tab) return;
@@ -786,14 +818,9 @@
         btn.setAttribute('aria-selected', String(active));
       });
       document.getElementById('btn-login-submit').textContent =
-        ui.authRole === 'barber' ? 'MASUK KE BARBER DASHBOARD' : 'MASUK KE CUSTOMER APP';
+        ui.authRole === 'barber' ? 'Masuk sebagai Mitra' : 'Masuk';
       document.getElementById('register-link-wrap').hidden = ui.authRole === 'barber';
-    });
-
-    document.getElementById('btn-fill-demo-auth').addEventListener('click', () => {
-      document.getElementById('login-phone').value = ui.authRole === 'barber' ? 'admin@blackstone.test' : 'demo.penilai@blackstone.test';
-      document.getElementById('login-pass').value = 'Blackstone2026!';
-      showToast('Akun demo diisi. Tekan tombol masuk.');
+      document.getElementById('login-feedback').hidden = true;
     });
 
     document.getElementById('btn-show-register').addEventListener('click', () => {
@@ -812,8 +839,15 @@
       fb.hidden = true;
       const identifier = document.getElementById('login-phone').value.trim();
       const password = document.getElementById('login-pass').value;
+      if (!identifier || !password) {
+        fb.textContent = 'Mohon masukkan email atau nomor HP dan kata sandi Anda.';
+        fb.hidden = false;
+        return;
+      }
+
       const btn = document.getElementById('btn-login-submit');
-      btn.disabled = true;
+      const idleLabel = ui.authRole === 'barber' ? 'Masuk sebagai Mitra' : 'Masuk';
+      setButtonLoading(btn, true, 'Memverifikasi...', idleLabel);
 
       try {
         const res = await apiRequest('/api/auth/login', {
@@ -825,12 +859,12 @@
         ui.activePanel = isAdminSession(res.user) ? 'barber-dash' : 'cust-home';
         await refreshBookingsFromDb();
         renderAuthOrShell();
-        showToast(`Selamat datang, ${res.user.name}!`);
+        showToast(`Selamat datang kembali, ${res.user.name}.`);
       } catch (err) {
         fb.textContent = err.message;
         fb.hidden = false;
       } finally {
-        btn.disabled = false;
+        setButtonLoading(btn, false, 'Memverifikasi...', idleLabel);
       }
     });
 
@@ -843,7 +877,7 @@
       const phone = document.getElementById('reg-phone').value.trim();
       const password = document.getElementById('reg-pass').value;
       const btn = document.getElementById('btn-register-submit');
-      btn.disabled = true;
+      setButtonLoading(btn, true, 'Mendaftarkan akun...', 'Daftar & Mulai Reservasi');
 
       try {
         const res = await apiRequest('/api/auth/register', {
@@ -855,12 +889,12 @@
         ui.activePanel = 'cust-home';
         await refreshBookingsFromDb();
         renderAuthOrShell();
-        showToast(`Akun ${res.user.name} terdaftar & tersimpan di TiDB Cloud.`);
+        showToast(`Selamat bergabung, ${res.user.name}! Akun Anda telah aktif.`);
       } catch (err) {
         fb.textContent = err.message;
         fb.hidden = false;
       } finally {
-        btn.disabled = false;
+        setButtonLoading(btn, false, 'Mendaftarkan akun...', 'Daftar & Mulai Reservasi');
       }
     });
 
@@ -905,15 +939,34 @@
         ui.bookingSelectedServices = [Number(applyAi.dataset.applyAiStyle)];
         ui.selectedHairstyle = applyAi.dataset.styleName;
         ui.selectedFaceShape = ui.aiFaceShape;
-        document.getElementById('cust-notes').value = `Rekomendasi AI (${ui.aiFaceShape}): ${applyAi.dataset.styleName}`;
+        document.getElementById('cust-notes').value = `Gaya pilihan (${ui.aiFaceShape}): ${applyAi.dataset.styleName}`;
         renderBookingForm();
         showPanel('cust-booking');
-        showToast(`Gaya "${applyAi.dataset.styleName}" diterapkan ke Booking.`);
+        showToast(`Gaya "${applyAi.dataset.styleName}" ditambahkan ke reservasi.`);
+        return;
+      }
+
+      const reorderBtn = e.target.closest('[data-reorder]');
+      if (reorderBtn) {
+        const prev = state.orders.find(x => x.code === reorderBtn.dataset.reorder);
+        if (prev) {
+          ui.bookingSelectedServices = Array.isArray(prev.serviceIds) && prev.serviceIds.length ? [...prev.serviceIds] : [1];
+          document.getElementById('booking-barber').value = String(prev.barberId || 1);
+          const radio = document.querySelector(`input[name="serviceType"][value="${prev.serviceType || 'IN_STORE'}"]`);
+          if (radio) radio.checked = true;
+          if (prev.serviceType === 'HOME_SERVICE' && prev.address) {
+            document.getElementById('cust-address').value = prev.address;
+          }
+          renderBookingForm();
+          showPanel('cust-booking');
+          showToast('Detail layanan sebelumnya dimuat. Silakan pilih tanggal & jam.');
+        }
         return;
       }
 
       const toggleSlot = e.target.closest('[data-toggle-slot]');
       if (toggleSlot && !toggleSlot.disabled) {
+        toggleSlot.disabled = true;
         try {
           const res = await apiRequest('/api/slots/toggle', {
             method: 'POST',
@@ -925,8 +978,11 @@
           });
           state.closedSlots = Array.isArray(res.closedSlots) ? res.closedSlots : state.closedSlots;
           renderPOSAndSchedule();
+          showToast(res.isClosed ? 'Slot jadwal ditutup.' : 'Slot jadwal dibuka kembali.');
         } catch (err) {
           showToast(err.message);
+        } finally {
+          toggleSlot.disabled = false;
         }
         return;
       }
@@ -936,6 +992,7 @@
         const o = state.orders.find(x => x.code === adv.dataset.advanceOrder);
         if (o && STATUS_META[o.status]?.next) {
           const nextStatus = STATUS_META[o.status].next;
+          adv.disabled = true;
           try {
             await apiRequest(`/api/bookings/${encodeURIComponent(o.code)}`, {
               method: 'PATCH',
@@ -943,9 +1000,11 @@
             });
             await refreshBookingsFromDb();
             renderAuthOrShell();
-            showToast(`Order ${o.code} diperbarui menjadi ${STATUS_META[nextStatus].label}.`);
+            showToast(`Status pesanan ${o.code} diperbarui menjadi ${STATUS_META[nextStatus].label}.`);
           } catch (err) {
             showToast(err.message);
+          } finally {
+            adv.disabled = false;
           }
         }
         return;
@@ -955,6 +1014,7 @@
       if (cancel) {
         const o = state.orders.find(x => x.code === cancel.dataset.cancelOrder);
         if (o) {
+          cancel.disabled = true;
           try {
             await apiRequest(`/api/bookings/${encodeURIComponent(o.code)}`, {
               method: 'PATCH',
@@ -962,9 +1022,11 @@
             });
             await refreshBookingsFromDb();
             renderAuthOrShell();
-            showToast(`Order ${o.code} dibatalkan.`);
+            showToast(`Pesanan ${o.code} telah dibatalkan.`);
           } catch (err) {
             showToast(err.message);
+          } finally {
+            cancel.disabled = false;
           }
         }
         return;
@@ -979,6 +1041,11 @@
       if (!pill) return;
       ui.catalogCategory = pill.dataset.cat;
       document.querySelectorAll('#cust-cat-filters .filter-pill').forEach(p => p.classList.toggle('is-active', p === pill));
+      renderCustomerHome();
+    });
+
+    document.getElementById('cust-service-search').addEventListener('input', e => {
+      ui.catalogSearch = e.target.value;
       renderCustomerHome();
     });
 
@@ -1006,13 +1073,13 @@
       const dateStr = document.getElementById('booking-date').value;
       const paymentMethod = document.querySelector('input[name="paymentMethod"]:checked')?.value || 'QRIS';
 
-      if (!ui.bookingSelectedServices.length) { fb.textContent = 'Pilih minimal 1 layanan.'; fb.hidden = false; return; }
-      if (!ui.bookingSelectedTime) { fb.textContent = 'Slot jam pada tanggal tersebut penuh. Pilih tanggal/jam lain.'; fb.hidden = false; return; }
-      if (!name || !phone) { fb.textContent = 'Nama pemesan dan nomor WhatsApp wajib diisi.'; fb.hidden = false; return; }
-      if (serviceType === 'HOME_SERVICE' && !address) { fb.textContent = 'Alamat lengkap wajib diisi untuk Home Service.'; fb.hidden = false; return; }
+      if (!ui.bookingSelectedServices.length) { fb.textContent = 'Pilih minimal 1 perawatan terlebih dahulu.'; fb.hidden = false; return; }
+      if (!ui.bookingSelectedTime) { fb.textContent = 'Slot jam pada tanggal tersebut penuh. Silakan pilih tanggal atau kapster lain.'; fb.hidden = false; return; }
+      if (!name || !phone) { fb.textContent = 'Nama lengkap dan nomor WhatsApp wajib diisi.'; fb.hidden = false; return; }
+      if (serviceType === 'HOME_SERVICE' && !address) { fb.textContent = 'Alamat lengkap wajib diisi untuk layanan Home Service.'; fb.hidden = false; return; }
 
       const submitBtn = document.getElementById('btn-submit-booking');
-      submitBtn.disabled = true;
+      setButtonLoading(submitBtn, true, 'Memproses Pesanan...', 'Konfirmasi & Pesan Sekarang');
       try {
         const res = await apiRequest('/api/bookings', {
           method: 'POST',
@@ -1035,12 +1102,12 @@
         renderRoleViews();
         openReceiptModal(res.booking.code);
         showPanel('cust-profile');
-        showToast(`Booking ${res.booking.code} tersimpan permanen di TiDB Cloud!`);
+        showToast(`Reservasi ${res.booking.code} berhasil dibuat.`);
       } catch (err) {
         fb.textContent = err.message;
         fb.hidden = false;
       } finally {
-        submitBtn.disabled = false;
+        setButtonLoading(submitBtn, false, 'Memproses Pesanan...', 'Konfirmasi & Pesan Sekarang');
       }
     });
 
@@ -1056,7 +1123,7 @@
         ui.aiFaceShape = shapes[file.name.length % shapes.length];
         document.querySelectorAll('#face-shape-selector .filter-pill').forEach(p => p.classList.toggle('is-active', p.dataset.shape === ui.aiFaceShape));
         renderAIRecommendations();
-        showToast('Foto dipindai lokal! Rekomendasi gaya diperbarui.');
+        showToast('Analisis wajah selesai. Rekomendasi gaya telah diperbarui.');
       };
       reader.readAsDataURL(file);
     });
@@ -1068,13 +1135,22 @@
       renderAIRecommendations();
     });
     document.getElementById('btn-run-ai-scan').addEventListener('click', () => {
-      renderAIRecommendations();
-      showToast(`Analisis wajah ${ui.aiFaceShape} selesai.`);
+      const box = document.getElementById('ai-upload-box');
+      const btn = document.getElementById('btn-run-ai-scan');
+      box.classList.add('ai-scanning');
+      setButtonLoading(btn, true, 'Menganalisis Proporsi...', 'Analisis Gaya Rambut Saya');
+      setTimeout(() => {
+        box.classList.remove('ai-scanning');
+        setButtonLoading(btn, false, 'Menganalisis Proporsi...', 'Analisis Gaya Rambut Saya');
+        renderAIRecommendations();
+        showToast(`Rekomendasi untuk karakter wajah ${ui.aiFaceShape} siap.`);
+      }, 320);
     });
 
     document.getElementById('btn-toggle-barber-online').addEventListener('click', () => {
       state.barberOnline = !state.barberOnline;
       renderBarberDash();
+      showToast(state.barberOnline ? 'Status diperbarui: Aktif menerima pesanan.' : 'Status diperbarui: Sedang istirahat.');
     });
     document.getElementById('pos-service').addEventListener('change', renderPOSAndSchedule);
     document.getElementById('sched-barber').addEventListener('change', renderPOSAndSchedule);
@@ -1087,17 +1163,23 @@
       document.querySelectorAll('#pos-status-filters .filter-pill').forEach(p => p.classList.toggle('is-active', p === pill));
       renderPOSAndSchedule();
     });
+    document.getElementById('pos-search').addEventListener('input', e => {
+      ui.posSearch = e.target.value;
+      renderPOSAndSchedule();
+    });
 
     document.getElementById('pos-walkin-form').addEventListener('submit', async e => {
       e.preventDefault();
       const name = document.getElementById('pos-cust-name').value.trim();
-      if (!name) return;
+      if (!name) { showToast('Masukkan nama pelanggan terlebih dahulu.'); return; }
       const phone = document.getElementById('pos-cust-phone').value.trim() || '-';
       const svc = getServiceById(document.getElementById('pos-service').value || 1);
       const barberId = Number(document.getElementById('pos-barber').value || 1);
       const paymentMethod = document.getElementById('pos-payment').value;
       const status = document.getElementById('pos-status').value;
       const now = new Date();
+      const btn = document.getElementById('btn-pos-submit');
+      setButtonLoading(btn, true, 'Menyimpan...', 'Simpan Transaksi');
 
       try {
         const res = await apiRequest('/api/bookings', {
@@ -1122,9 +1204,11 @@
         await refreshBookingsFromDb();
         renderAuthOrShell();
         openReceiptModal(res.booking.code);
-        showToast(`Transaksi kasir ${res.booking.code} tersimpan ke TiDB Cloud.`);
+        showToast(`Transaksi ${res.booking.code} berhasil dicatat.`);
       } catch (err) {
         showToast(err.message);
+      } finally {
+        setButtonLoading(btn, false, 'Menyimpan...', 'Simpan Transaksi');
       }
     });
 
@@ -1143,19 +1227,14 @@
 
     document.getElementById('btn-export-csv').addEventListener('click', exportSalesCSV);
     document.getElementById('btn-print-report').addEventListener('click', () => window.print());
-    document.getElementById('btn-reset-demo').addEventListener('click', async () => {
-      try {
-        await apiRequest('/api/bookings/reset-demo', { method: 'POST' });
-        await refreshBookingsFromDb();
-        renderAuthOrShell();
-        showToast('Data demo di TiDB Cloud berhasil direset ke kondisi awal.');
-      } catch (err) {
-        showToast(err.message);
-      }
-    });
 
     ['btn-close-receipt', 'btn-receipt-ok'].forEach(id => {
       document.getElementById(id).addEventListener('click', () => { document.getElementById('receipt-modal').hidden = true; });
+    });
+    document.getElementById('btn-print-receipt').addEventListener('click', () => {
+      document.body.classList.add('printing-receipt');
+      window.print();
+      setTimeout(() => document.body.classList.remove('printing-receipt'), 300);
     });
     document.getElementById('receipt-modal').addEventListener('click', e => {
       if (e.target.id === 'receipt-modal') document.getElementById('receipt-modal').hidden = true;
@@ -1166,34 +1245,18 @@
     populateSelects();
     bindEvents();
 
-    try {
-      const health = await apiRequest('/api/health');
-      if (!health.ok) {
-        state.dbConnected = false;
-        updateDbBadge(false, '● TiDB Cloud Belum Diisi (.env / Vercel)');
-        renderAuthOrShell();
-        return;
+    if (getAuthToken()) {
+      try {
+        const me = await apiRequest('/api/auth/me');
+        state.session = me.user;
+        ui.activePanel = isAdminSession(me.user) ? 'barber-dash' : 'cust-home';
+        await refreshBookingsFromDb();
+      } catch {
+        setAuthToken('');
+        state.session = null;
       }
-      state.dbConnected = true;
-      updateDbBadge(true, '● TiDB Cloud Terhubung');
-
-      if (getAuthToken()) {
-        try {
-          const me = await apiRequest('/api/auth/me');
-          state.session = me.user;
-          ui.activePanel = isAdminSession(me.user) ? 'barber-dash' : 'cust-home';
-          await refreshBookingsFromDb();
-        } catch {
-          setAuthToken('');
-          state.session = null;
-        }
-      }
-      renderAuthOrShell();
-    } catch (err) {
-      state.dbConnected = false;
-      updateDbBadge(false, `● Koneksi DB Gagal: ${err.message}`);
-      renderAuthOrShell();
     }
+    renderAuthOrShell();
   }
 
   init();

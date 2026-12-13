@@ -31,18 +31,26 @@ module.exports = async function handler(req, res) {
     }
 
     if (req.method === 'PATCH' || req.method === 'PUT') {
-      if (!isAdminRole(authUser.role)) {
-        return sendJson(res, 403, { ok: false, error: 'Hanya akun Mitra Barber / Admin yang dapat mengubah status pesanan.' });
-      }
       const body = await readJsonBody(req);
       const status = String(body.status || '').trim();
       if (!VALID_STATUSES.includes(status)) {
         return sendJson(res, 400, { ok: false, error: `Status tidak valid. Pilihan: ${VALID_STATUSES.join(', ')}` });
       }
-      const result = await query('UPDATE bookings SET status = ? WHERE id = ? OR order_code = ?', [status, Number(targetId) || -1, targetId]);
-      if (result.affectedRows === 0) return sendJson(res, 404, { ok: false, error: 'Pesanan tidak ditemukan.' });
 
-      const updatedRows = await query('SELECT * FROM bookings WHERE id = ? OR order_code = ? LIMIT 1', [Number(targetId) || -1, targetId]);
+      const existingRows = await query('SELECT * FROM bookings WHERE id = ? OR order_code = ? LIMIT 1', [Number(targetId) || -1, targetId]);
+      if (existingRows.length === 0) return sendJson(res, 404, { ok: false, error: 'Pesanan tidak ditemukan.' });
+      const targetRow = existingRows[0];
+
+      if (!isAdminRole(authUser.role)) {
+        const isOwner = Number(targetRow.user_id) === Number(authUser.id);
+        const canCustomerCancel = isOwner && status === 'CANCELLED' && targetRow.status === 'PENDING_PAYMENT';
+        if (!canCustomerCancel) {
+          return sendJson(res, 403, { ok: false, error: 'Anda tidak memiliki izin untuk mengubah status pesanan ini.' });
+        }
+      }
+
+      await query('UPDATE bookings SET status = ? WHERE id = ?', [status, targetRow.id]);
+      const updatedRows = await query('SELECT * FROM bookings WHERE id = ? LIMIT 1', [targetRow.id]);
       return sendJson(res, 200, { ok: true, booking: mapBookingRow(updatedRows[0]) });
     }
 

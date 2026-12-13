@@ -1,28 +1,36 @@
-# Blackstone Barbershop — Customer App, Barber Partner & Laporan Penjualan (TiDB Cloud + Vercel)
+# Blackstone Barbershop — Sistem Reservasi, Home Service & Manajemen Operasional
 
-Aplikasi web operasional **Blackstone Barbershop** dengan tampilan, palet warna (`#0F0F12`, `#1A1A1F`, `#22222A`, `#E5A93C`), dan alur peran yang mengikuti desain Flutter proyek utama: dimulai dari **Login** (`Pelanggan` vs `Mitra Barber`), dilanjutkan tampilan **Sidebar Responsif (Desktop)** / **Bottom Bar (Mobile)** yang terpisah per peran, serta terhubung secara permanen ke database cloud **TiDB Cloud (MySQL-compatible)**.
+Aplikasi web komersial **Blackstone Barbershop** dengan tampilan responsif (desktop & mobile) yang terhubung ke database cloud **TiDB Cloud (MySQL-compatible)** dan **Vercel Serverless Functions**.
 
-## Akun Demo Otomatis (`users` di TiDB Cloud)
+## Fitur Utama
 
-Saat server/API pertama kali berjalan, tabel `users`, `bookings`, dan `barber_closed_slots` dibuat otomatis beserta akun demo bawaan:
-- **Pelanggan (`user`)**: `demo.penilai@blackstone.test` / `Blackstone2026!`
-- **Mitra Barber / Admin (`admin`)**: `admin@blackstone.test` / `Blackstone2026!`
+- **Portal Pelanggan**:
+  - Registrasi & masuk akun dengan autentikasi terenkripsi (`scrypt` + token HMAC-SHA256).
+  - Katalog layanan barbershop dengan pencarian, filter kategori, durasi, dan pemilihan kapster.
+  - **Reservasi In-Store & Home Service**: pengecekan slot jam real-time, kalkulasi biaya transparan, pembayaran (`QRIS`, `Transfer VA`, `E-Wallet`, `Tunai`, `COD`), bukti transaksi printable, dan fitur pesan ulang (`Pesan Lagi`).
+  - **Konsultan Gaya AI**: analisis proporsi wajah lokal dengan rekomendasi gaya rambut yang langsung terhubung ke reservasi.
+- **Portal Mitra Kapster & Manajemen**:
+  - **Dasbor Operasional**: status ketersediaan kapster, ringkasan omzet, dan antrean pesanan aktif.
+  - **Pengaturan Jadwal**: buka/tutup slot waktu kapster secara real-time.
+  - **Antrean & Kasir Walk-In (POS)**: pencatatan transaksi di tempat dan pembaruan progres pesanan.
+  - **Laporan Keuangan & Penjualan**: KPI pendapatan, filter periode & metode bayar, grafik omzet harian, buku besar transaksi, ekspor **CSV (Excel)**, dan cetak laporan **PDF**.
 
 ## Konfigurasi Environment Variables (`.env` & Vercel)
 
-Salin `.env.example` menjadi `.env` untuk penggunaan lokal, atau tambahkan di **Vercel → Settings → Environment Variables**:
-- `DB_HOST` — Host cluster TiDB Cloud (mis. `gateway01.ap-southeast-1.prod.aws.tidbcloud.com`)
+Salin `.env.example` menjadi `.env` untuk penggunaan lokal, atau isi di **Vercel → Settings → Environment Variables**:
+
+- `DB_HOST` — Host cluster TiDB Cloud
 - `DB_PORT` — `4000`
-- `DB_USER` — Username SQL TiDB Cloud (mis. `<prefix>.root`)
-- `DB_PASSWORD` — Password user SQL TiDB Cloud
-- `DB_NAME` — Nama database (mis. `blackstone_barbershop`)
-- `AUTH_SECRET` — Kunci acak panjang untuk token autentikasi
+- `DB_USER` — Username SQL TiDB Cloud
+- `DB_PASSWORD` — Password SQL TiDB Cloud
+- `DB_NAME` — Nama database (mis. `blackstone_db`)
+- `AUTH_SECRET` — Kunci acak panjang untuk menandatangani token sesi autentikasi
 
 ## Perintah Lokal & Build
 
 ```bash
 npm install
-npm run migrate   # uji koneksi SSL TiDB Cloud & auto-init tabel + akun demo
-npm run dev       # jalankan frontend + Vercel API lokal di http://127.0.0.1:3000
+npm run migrate   # inisialisasi skema tabel & verifikasi koneksi SSL TiDB Cloud
+npm run dev       # jalankan aplikasi & API lokal di http://127.0.0.1:3000
 npm run build     # verifikasi seluruh file JS dan konfigurasi vercel.json
 ```

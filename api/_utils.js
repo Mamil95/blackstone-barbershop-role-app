@@ -46,12 +46,12 @@ function handleApiError(res, err) {
     return sendJson(res, 503, {
       ok: false,
       code: 'DB_CONFIG_MISSING',
-      error: err.message
+      error: 'Layanan database belum tersedia saat ini. Silakan coba beberapa saat lagi.'
     });
   }
   return sendJson(res, 500, {
     ok: false,
-    error: err?.message || 'Terjadi kesalahan pada server.'
+    error: 'Terjadi kendala pada server kami. Silakan coba kembali beberapa saat lagi.'
   });
 }
 
