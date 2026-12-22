@@ -53,7 +53,7 @@ module.exports = async function handler(req, res) {
       const barberId = Number(body.barberId || body.barber_id || 1);
       const bookingDate = String(body.date || body.booking_date || '').trim();
       const bookingTime = String(body.time || body.booking_time || '').trim();
-      const address = String(body.address || '').trim() || (serviceType === 'HOME_SERVICE' ? '' : 'Cabang Sudirman Tower');
+      const address = String(body.address || '').trim() || (serviceType === 'HOME_SERVICE' ? '' : 'Cabang Potrobangsan, Magelang Utara');
       const notes = String(body.notes || '').trim();
       const paymentMethod = String(body.paymentMethod || body.payment_method || 'QRIS');
       const hairstyleRecommendation = body.hairstyleRecommendation || body.hairstyle_recommendation || null;

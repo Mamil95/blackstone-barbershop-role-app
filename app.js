@@ -2,23 +2,22 @@
   'use strict';
 
   const AUTH_TOKEN_KEY = 'blackstone_role_token';
-  const TRANSPORT_FEE = 25000;
-  const PLATFORM_FEE = 2000;
+  const TRANSPORT_FEE = 15000;
   const TIME_SLOTS = ['09:00', '10:00', '11:00', '13:00', '14:00', '15:00', '16:00', '17:00', '19:00', '20:00'];
 
   const SERVICES = [
-    { id: 1, name: 'Gentleman Cut', category: 'HAIRCUT', duration: 45, price: 150000, description: 'Konsultasi gaya rambut, potong presisi, cuci rambut, pijat ringan, dan styling akhir.' },
-    { id: 2, name: 'Beard Trim & Shape', category: 'SHAVING', duration: 20, price: 50000, description: 'Perapian jenggot & kumis simetris dengan handuk hangat serta aftershave balm.' },
-    { id: 3, name: 'Pompadour Styling', category: 'TREATMENT', duration: 15, price: 35000, description: 'Blow-dry volume dan aplikasi pomade premium untuk tampilan formal tahan lama.' },
-    { id: 4, name: 'Hair Coloring', category: 'COLORING', duration: 60, price: 180000, description: 'Pewarnaan rambut natural black atau ash tone tanpa merusak kelembapan rambut.' },
-    { id: 5, name: 'Full Grooming Package', category: 'PACKAGE', duration: 75, price: 225000, description: 'Paket lengkap Gentleman Cut, Beard Trim, Hot Towel, Hair Wash, dan Hair Tonic.' },
-    { id: 6, name: 'Executive Fade & Spa', category: 'TREATMENT', duration: 50, price: 175000, description: 'Skin fade presisi dipadukan perawatan kulit kepala anti-ketombe & relaksasi.' }
+    { id: 1, name: 'Potong Rambut Reguler', category: 'HAIRCUT', duration: 30, price: 35000, description: 'Konsultasi bentuk wajah, potong presisi, finishing rapi, dan garansi perapihan ulang (On-Site Rp 35.000 · Home Service Rp 50.000).' },
+    { id: 2, name: 'Beard Trim & Shape', category: 'SHAVING', duration: 15, price: 15000, description: 'Rapikan jenggot & kumis simetris dengan handuk hangat serta aftershave.' },
+    { id: 3, name: 'Hair Wash & Styling', category: 'TREATMENT', duration: 20, price: 20000, description: 'Cuci rambut, tonic, pijat ringan, dan styling rapi tahan lama.' },
+    { id: 4, name: 'Paket Rapi Lengkap', category: 'PACKAGE', duration: 45, price: 45000, description: 'Paket hemat: Potong Rambut Reguler + Beard Trim + Hair Wash & Styling.' },
+    { id: 5, name: 'Basic Hair Coloring', category: 'COLORING', duration: 60, price: 75000, description: 'Pewarnaan natural black atau dark tone tanpa merusak kelembapan rambut.' },
+    { id: 6, name: 'Fade & Hair Tonic Treatment', category: 'TREATMENT', duration: 40, price: 40000, description: 'Potongan fade detail dipadukan perawatan kulit kepala & hair tonic.' }
   ];
 
   const BARBERS = [
-    { id: 1, name: 'Marco Veratti', role: 'Senior Stylist', exp: 8, rating: 4.9, reviews: 450, initials: 'MV' },
-    { id: 2, name: 'Dimas Pratama', role: 'Fade Specialist', exp: 5, rating: 4.8, reviews: 280, initials: 'DP' },
-    { id: 3, name: 'Raka Wijaya', role: 'Beard & Color Master', exp: 6, rating: 4.9, reviews: 310, initials: 'RW' }
+    { id: 1, name: 'Bima Pratama', role: 'Senior Barber', exp: '3', rating: 4.9, reviews: 24, initials: 'BP' },
+    { id: 2, name: 'Dimas Saputra', role: 'Fade Specialist', exp: '2', rating: 4.8, reviews: 18, initials: 'DS' },
+    { id: 3, name: 'Raka Wijaya', role: 'Classic & Styling', exp: '1,5', rating: 4.8, reviews: 15, initials: 'RW' }
   ];
 
   const AI_PROFILES = {
@@ -26,9 +25,9 @@
       summary: 'Bentuk wajah Oval memiliki proporsi dahi dan rahang seimbang sehingga fleksibel untuk potongan klasik hingga modern.',
       ratios: 'Proporsi Seimbang · Rahang Halus · Dahi Simetris',
       recommendations: [
-        { style: 'Executive Pompadour', match: 96, serviceId: 5, reason: 'Memberi volume elegan di bagian atas tanpa membuat wajah memanjang.' },
-        { style: 'Classic Gentleman Side Part', match: 93, serviceId: 1, reason: 'Tampilan rapi dan berwibawa untuk aktivitas profesional maupun acara formal.' },
-        { style: 'Pompadour Finish & Tonic', match: 89, serviceId: 3, reason: 'Penataan cepat sebelum beraktivitas agar rambut bervolume dan berkilau alami.' }
+        { style: 'Executive Pompadour', match: 96, serviceId: 4, reason: 'Memberi volume rapi di bagian atas tanpa membuat wajah terlihat memanjang.' },
+        { style: 'Classic Gentleman Side Part', match: 93, serviceId: 1, reason: 'Tampilan bersih dan rapi untuk aktivitas kuliah maupun acara formal.' },
+        { style: 'Hair Wash & Tonic Finish', match: 89, serviceId: 3, reason: 'Penataan cepat agar rambut tetap bervolume, wangi, dan mudah diatur.' }
       ]
     },
     SQUARE: {
@@ -36,7 +35,7 @@
       ratios: 'Rahang Tegas · Tulang Pipi Lebar · Sudut Dahi Lurus',
       recommendations: [
         { style: 'Textured Crop Mid Fade', match: 95, serviceId: 6, reason: 'Gradasi fade bersih memperhalus sudut pelipis sekaligus menonjolkan rahang.' },
-        { style: 'Sharp Quiff & Beard Shape', match: 92, serviceId: 5, reason: 'Kombinasi volume atas dan garis jenggot tipis menciptakan harmoni vertikal.' }
+        { style: 'Sharp Quiff & Beard Shape', match: 92, serviceId: 4, reason: 'Kombinasi potongan atas terstruktur dan garis jenggot tipis menciptakan harmoni vertikal.' }
       ]
     },
     ROUND: {
@@ -52,7 +51,23 @@
       ratios: 'Tulang Pipi Dominan · Dahi & Dagu Ramping',
       recommendations: [
         { style: 'Textured Fringe & Layered Cut', match: 95, serviceId: 1, reason: 'Layer depan menyeimbangkan lebar tulang pipi dan dahi.' },
-        { style: 'Ash Tone Color & Full Grooming', match: 90, serviceId: 4, reason: 'Dimensi warna hangat menonjolkan tekstur layer agar tampak lebih bervolume.' }
+        { style: 'Natural Dark Tone & Styling', match: 90, serviceId: 5, reason: 'Warna natural gelap mempertegas dimensi layer rambut.' }
+      ]
+    },
+    HEART: {
+      summary: 'Bentuk wajah Heart memiliki dahi lebih lebar dan dagu meruncing. Potongan bertekstur ringan di sisi atas membantu menyeimbangkan rahang.',
+      ratios: 'Dahi Lebar · Tulang Pipi Tegas · Dagu Meruncing',
+      recommendations: [
+        { style: 'Layered Fringe Comma Cut', match: 95, serviceId: 1, reason: 'Poni bertekstur lembut menyamarkan lebar dahi agar proporsi wajah seimbang.' },
+        { style: 'Soft Quiff & Side Taper', match: 91, serviceId: 6, reason: 'Volume sedang di bagian atas dan sisi taper halus menjaga keseimbangan siluet.' }
+      ]
+    },
+    OBLONG: {
+      summary: 'Bentuk wajah Oblong (lonjong) lebih panjang ke bawah. Potongan berponi samping atau tidak terlalu tinggi di puncak paling proporsional.',
+      ratios: 'Wajah Memanjang · Dahi & Rahang Sejajar · Siluet Vertikal',
+      recommendations: [
+        { style: 'Classic Side Swept Taper', match: 94, serviceId: 1, reason: 'Belahan samping dengan volume seimbang mencegah wajah terlihat makin panjang.' },
+        { style: 'Textured Side Fringe & Wash', match: 90, serviceId: 3, reason: 'Styling natural ke samping memperhalus garis vertikal dahi dan dagu.' }
       ]
     }
   };
@@ -311,7 +326,7 @@
         <div class="barber-avatar">${escapeHtml(b.initials)}</div>
         <div style="flex:1">
           <h3>${escapeHtml(b.name)}</h3>
-          <p class="section-sub">${escapeHtml(b.role)} · ${b.exp} thn · ★ ${b.rating.toFixed(1)}</p>
+          <p class="section-sub">${escapeHtml(b.role)} · ${escapeHtml(b.exp)} thn · ★ ${b.rating.toFixed(1)} (${b.reviews} ulasan)</p>
         </div>
         <button type="button" class="btn btn-sm btn-outline" data-pick-barber="${b.id}">Pilih</button>
       </article>
@@ -377,12 +392,11 @@
 
     const subtotal = selected.reduce((sum, s) => sum + s.price, 0);
     const transportFee = serviceType === 'HOME_SERVICE' ? TRANSPORT_FEE : 0;
-    const total = subtotal > 0 ? subtotal + transportFee + PLATFORM_FEE : 0;
+    const total = subtotal > 0 ? subtotal + transportFee : 0;
 
     document.getElementById('summary-schedule').textContent = `${barber.name} · ${dateStr} ${ui.bookingSelectedTime || '-'}`;
     document.getElementById('summary-subtotal').textContent = formatRupiah(subtotal);
     document.getElementById('summary-transport').textContent = serviceType === 'HOME_SERVICE' ? formatRupiah(transportFee) : 'Gratis';
-    document.getElementById('summary-platform').textContent = subtotal > 0 ? formatRupiah(PLATFORM_FEE) : 'Rp 0';
     document.getElementById('summary-total').textContent = formatRupiah(total);
   }
 
@@ -394,7 +408,7 @@
       <p style="margin:6px 0 0">${escapeHtml(profile.summary)}</p>
     `;
     document.getElementById('ai-recommendations-list').innerHTML = profile.recommendations.map(rec => {
-      const svc = getServiceById(rec.serviceId);
+      const svc = getServiceById(rec.serviceId) || SERVICES[0];
       return `
         <div class="ai-rec-card">
           <div style="flex:1;min-width:200px;">
@@ -451,7 +465,7 @@
     const firstName = state.session.name.split(' ')[0];
     const initials = state.session.name.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
 
-    document.getElementById('barber-dash-avatar').textContent = initials || 'MV';
+    document.getElementById('barber-dash-avatar').textContent = initials || 'BP';
     document.getElementById('barber-dash-greeting').textContent = `Halo, ${firstName}`;
     document.getElementById('barber-online-status').textContent = state.barberOnline
       ? '● Aktif Menerima Pesanan'
@@ -464,9 +478,9 @@
     const profileInitialsEl = document.getElementById('barber-profile-initials');
     const profileNameEl = document.getElementById('barber-profile-name');
     const profileMetaEl = document.getElementById('barber-profile-meta');
-    if (profileInitialsEl) profileInitialsEl.textContent = initials || 'MV';
+    if (profileInitialsEl) profileInitialsEl.textContent = initials || 'BP';
     if (profileNameEl) profileNameEl.textContent = state.session.name;
-    if (profileMetaEl) profileMetaEl.textContent = `${state.session.email || state.session.phone} · Cabang Sudirman Tower · ★ 4.9 (450 ulasan)`;
+    if (profileMetaEl) profileMetaEl.textContent = `${state.session.email || state.session.phone} · Cabang Potrobangsan, Magelang Utara · ★ 4.9 (24 ulasan)`;
 
     const listEl = document.getElementById('barber-dash-active-list');
     if (active.length === 0) {
@@ -495,7 +509,7 @@
   function renderPOSAndSchedule() {
     const svcId = Number(document.getElementById('pos-service').value || 1);
     const svc = getServiceById(svcId);
-    document.getElementById('pos-walkin-total').textContent = formatRupiah((svc?.price || 0) + PLATFORM_FEE);
+    document.getElementById('pos-walkin-total').textContent = formatRupiah(svc?.price || 0);
 
     const barberId = Number(document.getElementById('sched-barber').value || 1);
     const dateStr = document.getElementById('sched-date').value || shiftDate(0);
@@ -583,7 +597,7 @@
     }
 
     const entries = Array.from(byDate.entries());
-    const maxVal = Math.max(...entries.map(([, v]) => v), 100000);
+    const maxVal = Math.max(...entries.map(([, v]) => v), 50000);
     const w = 620, h = 215, padL = 16, padB = 32, padT = 24, chartH = h - padB - padT, gap = 14;
     const barW = Math.max(24, (w - padL * 2 - gap * (entries.length - 1)) / entries.length);
 
@@ -627,8 +641,6 @@
     const cancelled = orders.filter(o => o.status === 'CANCELLED');
 
     const gross = completed.reduce((acc, o) => acc + Number(o.total || 0), 0);
-    const platformTotal = completed.reduce((acc, o) => acc + Number(o.platformFee || 0), 0);
-    const netRev = gross - platformTotal;
     const pendingSum = active.reduce((acc, o) => acc + Number(o.total || 0), 0);
     const aov = completed.length > 0 ? Math.round(gross / completed.length) : 0;
 
@@ -651,10 +663,13 @@
     });
     const payList = Array.from(payMap.values()).sort((a, b) => b.value - a.value);
 
+    const inStoreCompleted = completed.filter(o => o.serviceType !== 'HOME_SERVICE').length;
+    const homeServiceCompleted = completed.filter(o => o.serviceType === 'HOME_SERVICE').length;
+
     document.getElementById('kpi-gross-revenue').textContent = formatRupiah(gross);
     document.getElementById('kpi-pending-note').textContent = pendingSum > 0 ? `Potensi antrean aktif: ${formatRupiah(pendingSum)}` : 'Semua antrean aktif lunas';
-    document.getElementById('kpi-net-revenue').textContent = formatRupiah(netRev);
-    document.getElementById('kpi-platform-fee').textContent = `Biaya layanan: ${formatRupiah(platformTotal)}`;
+    document.getElementById('kpi-net-revenue').textContent = formatRupiah(gross);
+    document.getElementById('kpi-net-note').textContent = `${inStoreCompleted} In-Store · ${homeServiceCompleted} Home Service`;
     document.getElementById('kpi-tx-count').textContent = `${orders.length} Order`;
     document.getElementById('kpi-tx-breakdown').textContent = `${completed.length} selesai · ${active.length} proses · ${cancelled.length} batal`;
     document.getElementById('kpi-aov').textContent = formatRupiah(aov);
@@ -691,7 +706,7 @@
           <td>${escapeHtml(PAYMENT_LABELS[o.paymentMethod] || o.paymentMethod)}</td>
           <td><span class="status-pill status-${escapeHtml(o.status)}">${escapeHtml(statusLabel)}</span></td>
           <td class="num">${formatRupiah(o.subtotal)}</td>
-          <td class="num">${formatRupiah(Number(o.transportFee || 0) + Number(o.platformFee || 0))}</td>
+          <td class="num">${formatRupiah(o.transportFee || 0)}</td>
           <td class="num">${formatRupiah(o.total)}</td>
           <td class="no-print"><button type="button" class="mini-btn" data-view-receipt="${escapeHtml(o.code)}">Lihat</button></td>
         </tr>
@@ -701,7 +716,7 @@
       <tr>
         <td colspan="8">TOTAL PENJUALAN SELESAI (${completed.length} transaksi lunas)</td>
         <td class="num">${formatRupiah(completed.reduce((a, o) => a + Number(o.subtotal || 0), 0))}</td>
-        <td class="num">${formatRupiah(completed.reduce((a, o) => a + Number(o.transportFee || 0) + Number(o.platformFee || 0), 0))}</td>
+        <td class="num">${formatRupiah(completed.reduce((a, o) => a + Number(o.transportFee || 0), 0))}</td>
         <td class="num">${formatRupiah(gross)}</td>
         <td class="no-print"></td>
       </tr>
@@ -733,13 +748,12 @@
       <div class="receipt-line"><span>Pemesan</span><span>${escapeHtml(o.customerName)} (${escapeHtml(o.customerPhone || '-')})</span></div>
       <div class="receipt-line"><span>Kapster</span><span>${escapeHtml(barber.name)}</span></div>
       <div class="receipt-line"><span>Tipe Layanan</span><span>${o.serviceType === 'HOME_SERVICE' ? 'Home Service' : 'In-Store'}</span></div>
-      <div class="receipt-line"><span>Lokasi</span><span>${escapeHtml(o.address || 'Sudirman Tower')}</span></div>
+      <div class="receipt-line"><span>Lokasi</span><span>${escapeHtml(o.address || 'Cabang Potrobangsan, Magelang Utara')}</span></div>
       ${o.hairstyleRecommendation ? `<div class="receipt-line"><span>Rekomendasi Gaya</span><span>${escapeHtml(o.hairstyleRecommendation)} (${escapeHtml(o.faceShape || '-')})</span></div>` : ''}
       <div class="receipt-divider"></div>
       <div class="receipt-line"><span>Perawatan</span><span>${escapeHtml(getServiceNames(o))}</span></div>
       <div class="receipt-line"><span>Subtotal</span><span>${formatRupiah(o.subtotal)}</span></div>
       <div class="receipt-line"><span>Biaya Kunjungan</span><span>${Number(o.transportFee) > 0 ? formatRupiah(o.transportFee) : 'Gratis'}</span></div>
-      <div class="receipt-line"><span>Biaya Layanan</span><span>${formatRupiah(o.platformFee)}</span></div>
       <div class="receipt-divider"></div>
       <div class="receipt-line"><strong>Total (${escapeHtml(PAYMENT_LABELS[o.paymentMethod] || o.paymentMethod)})</strong><strong class="gold-text">${formatRupiah(o.total)}</strong></div>
       ${o.notes ? `<p class="muted-note mt-sm">Catatan: ${escapeHtml(o.notes)}</p>` : ''}
@@ -750,12 +764,12 @@
   function exportSalesCSV() {
     const orders = getFilteredSalesOrders();
     if (!orders.length) { showToast('Belum ada data transaksi untuk diekspor.'); return; }
-    const headers = ['Kode Order', 'Tanggal', 'Jam', 'Pelanggan', 'No HP', 'Layanan', 'Kapster', 'Tipe', 'Metode Pembayaran', 'Status', 'Subtotal', 'Biaya Kunjungan', 'Biaya Layanan', 'Total'];
+    const headers = ['Kode Order', 'Tanggal', 'Jam', 'Pelanggan', 'No HP', 'Layanan', 'Kapster', 'Tipe', 'Metode Pembayaran', 'Status', 'Subtotal', 'Biaya Kunjungan', 'Total'];
     const csvEsc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
     const rows = orders.map(o => [
       o.code, o.date, o.time, o.customerName, o.customerPhone || '', getServiceNames(o),
       getBarberById(o.barberId).name, o.serviceType, PAYMENT_LABELS[o.paymentMethod] || o.paymentMethod,
-      STATUS_META[o.status]?.label || o.status, o.subtotal, o.transportFee, o.platformFee, o.total
+      STATUS_META[o.status]?.label || o.status, o.subtotal, o.transportFee, o.total
     ].map(csvEsc).join(','));
     const blob = new Blob(['\uFEFF' + [headers.map(csvEsc).join(','), ...rows].join('\r\n')], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
@@ -876,6 +890,14 @@
       const email = document.getElementById('reg-email').value.trim();
       const phone = document.getElementById('reg-phone').value.trim();
       const password = document.getElementById('reg-pass').value;
+      const consentChecked = document.getElementById('reg-consent').checked;
+
+      if (!consentChecked) {
+        fb.textContent = 'Mohon setujui Kebijakan Privasi dan Syarat & Ketentuan sebelum mendaftar.';
+        fb.hidden = false;
+        return;
+      }
+
       const btn = document.getElementById('btn-register-submit');
       setButtonLoading(btn, true, 'Mendaftarkan akun...', 'Daftar & Mulai Reservasi');
 
@@ -903,6 +925,13 @@
     });
 
     document.addEventListener('click', async e => {
+      const legalBtn = e.target.closest('[data-open-legal]');
+      if (legalBtn) {
+        e.preventDefault();
+        document.getElementById('legal-modal').hidden = false;
+        return;
+      }
+
       const nav = e.target.closest('[data-panel-nav], [data-goto]');
       if (nav) {
         showPanel(nav.dataset.panelNav || nav.dataset.goto);
@@ -1075,7 +1104,7 @@
 
       if (!ui.bookingSelectedServices.length) { fb.textContent = 'Pilih minimal 1 perawatan terlebih dahulu.'; fb.hidden = false; return; }
       if (!ui.bookingSelectedTime) { fb.textContent = 'Slot jam pada tanggal tersebut penuh. Silakan pilih tanggal atau kapster lain.'; fb.hidden = false; return; }
-      if (!name || !phone) { fb.textContent = 'Nama lengkap dan nomor WhatsApp wajib diisi.'; fb.hidden = false; return; }
+      if (!name || !phone) { fb.textContent = 'Nama lengkap dan nomor handphone wajib diisi.'; fb.hidden = false; return; }
       if (serviceType === 'HOME_SERVICE' && !address) { fb.textContent = 'Alamat lengkap wajib diisi untuk layanan Home Service.'; fb.hidden = false; return; }
 
       const submitBtn = document.getElementById('btn-submit-booking');
@@ -1091,7 +1120,7 @@
             barberId,
             date: dateStr,
             time: ui.bookingSelectedTime,
-            address: serviceType === 'HOME_SERVICE' ? address : 'Cabang Sudirman Tower',
+            address: serviceType === 'HOME_SERVICE' ? address : 'Cabang Potrobangsan, Magelang Utara',
             notes,
             paymentMethod,
             hairstyleRecommendation: ui.selectedHairstyle,
@@ -1119,7 +1148,7 @@
         const img = document.getElementById('ai-photo-preview');
         img.src = ev.target.result; img.hidden = false;
         document.getElementById('ai-photo-placeholder').hidden = true;
-        const shapes = ['OVAL', 'SQUARE', 'ROUND', 'DIAMOND'];
+        const shapes = ['OVAL', 'SQUARE', 'ROUND', 'DIAMOND', 'HEART', 'OBLONG'];
         ui.aiFaceShape = shapes[file.name.length % shapes.length];
         document.querySelectorAll('#face-shape-selector .filter-pill').forEach(p => p.classList.toggle('is-active', p.dataset.shape === ui.aiFaceShape));
         renderAIRecommendations();
@@ -1192,7 +1221,7 @@
             barberId,
             date: toISODate(now),
             time: `${pad2(now.getHours())}:${pad2(now.getMinutes())}`,
-            address: 'Walk-In Cabang Sudirman Tower',
+            address: 'Walk-In Cabang Potrobangsan, Magelang Utara',
             notes: 'Transaksi Kasir Langsung',
             paymentMethod,
             status,
@@ -1238,6 +1267,13 @@
     });
     document.getElementById('receipt-modal').addEventListener('click', e => {
       if (e.target.id === 'receipt-modal') document.getElementById('receipt-modal').hidden = true;
+    });
+
+    ['btn-close-legal', 'btn-legal-ok'].forEach(id => {
+      document.getElementById(id).addEventListener('click', () => { document.getElementById('legal-modal').hidden = true; });
+    });
+    document.getElementById('legal-modal').addEventListener('click', e => {
+      if (e.target.id === 'legal-modal') document.getElementById('legal-modal').hidden = true;
     });
   }
 

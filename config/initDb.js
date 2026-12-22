@@ -37,7 +37,7 @@ async function createTables() {
       notes TEXT NULL,
       subtotal INT NOT NULL DEFAULT 0,
       transport_fee INT NOT NULL DEFAULT 0,
-      platform_fee INT NOT NULL DEFAULT 2000,
+      platform_fee INT NOT NULL DEFAULT 0,
       price INT NOT NULL DEFAULT 0,
       status VARCHAR(32) NOT NULL DEFAULT 'PENDING_PAYMENT',
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -61,14 +61,14 @@ async function createTables() {
 async function seedDefaultUsers() {
   const defaults = [
     {
-      name: 'Demo Penilai',
+      name: 'Aditya Pratama',
       email: 'demo.penilai@blackstone.test',
       phone: '+628123456789',
       password: hashPassword('Blackstone2026!'),
       role: 'user'
     },
     {
-      name: 'Marco Veratti',
+      name: 'Bima Pratama',
       email: 'admin@blackstone.test',
       phone: '+628119876543',
       password: hashPassword('Blackstone2026!'),
@@ -77,12 +77,14 @@ async function seedDefaultUsers() {
   ];
 
   for (const acc of defaults) {
-    const existing = await query('SELECT id FROM users WHERE email = ? LIMIT 1', [acc.email]);
+    const existing = await query('SELECT id, name FROM users WHERE email = ? LIMIT 1', [acc.email]);
     if (existing.length === 0) {
       await query(
         'INSERT INTO users (name, email, phone, password, role) VALUES (?, ?, ?, ?, ?)',
         [acc.name, acc.email, acc.phone, acc.password, acc.role]
       );
+    } else if (existing[0].name === 'Marco Veratti' || existing[0].name === 'Demo Penilai') {
+      await query('UPDATE users SET name = ? WHERE id = ?', [acc.name, existing[0].id]);
     }
   }
 }

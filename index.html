@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Blackstone Barbershop — Reservasi Grooming &amp; Layanan Home Service</title>
-  <meta name="description" content="Blackstone Barbershop: reservasi potong rambut premium di cabang Sudirman Tower atau panggil kapster ke lokasi Anda, konsultasi gaya rambut, serta manajemen operasional barber." />
+  <title>Blackstone Barbershop — Potrobangsan Magelang &amp; Home Service</title>
+  <meta name="description" content="Blackstone Barbershop Potrobangsan Magelang Utara: reservasi potong rambut mahasiswa Rp 35.000, Home Service Rp 50.000, konsultasi gaya rambut AI, dan manajemen operasional barber." />
   <meta name="theme-color" content="#0F0F12" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23E5A93C'/%3E%3Cpath d='M22 20c-3.3 0-6 2.7-6 6s2.7 6 6 6c1.5 0 2.9-.6 4-1.5L32 36l-6 5.5c-1.1-.9-2.5-1.5-4-1.5-3.3 0-6 2.7-6 6s2.7 6 6 6 6-2.7 6-6c0-.9-.2-1.7-.6-2.5L34 38l14 11h6L38.5 34 54 19h-6L34 30l-6.6-5.5c.4-.8.6-1.6.6-2.5 0-3.3-2.7-6-6-6zm0 4a2 2 0 110 4 2 2 0 010-4zm0 20a2 2 0 110 4 2 2 0 010-4z' fill='%230F0F12'/%3E%3C/svg%3E" />
   <style>[hidden]{display:none!important}</style>
-  <link rel="stylesheet" href="styles.css?v=5" />
+  <link rel="stylesheet" href="styles.css?v=6" />
 </head>
 <body>
   <a href="#main-stage" class="skip-link">Lewati ke konten utama</a>
@@ -27,8 +27,8 @@
           </svg>
         </div>
         <h1>BLACKSTONE</h1>
-        <p class="auth-tagline">BARBERSHOP &amp; ON-DEMAND GROOMING</p>
-        <p class="auth-intro">Reservasi kapster profesional di Sudirman Tower atau nikmati layanan cukur eksklusif langsung di rumah Anda.</p>
+        <p class="auth-tagline">BARBERSHOP POTROBANGSAN · MAGELANG</p>
+        <p class="auth-intro">Reservasi kapster di studio Potrobangsan (On-Site Rp 35.000) atau panggil ke kos/rumah area Magelang Utara &amp; Tengah (Home Service Rp 50.000).</p>
       </div>
 
       <!-- Login Form -->
@@ -72,7 +72,7 @@
             <input type="email" id="reg-email" class="input-field" autocomplete="email" placeholder="contoh@email.com" required />
           </div>
           <div class="form-group">
-            <label for="reg-phone">Nomor WhatsApp</label>
+            <label for="reg-phone">Nomor Handphone</label>
             <input type="tel" id="reg-phone" class="input-field" autocomplete="tel" placeholder="0812xxxxxxxx" required />
           </div>
           <div class="form-group">
@@ -82,6 +82,10 @@
               <button type="button" class="toggle-pass-btn" data-toggle-pass="reg-pass" aria-label="Tampilkan kata sandi">Lihat</button>
             </div>
           </div>
+          <label class="consent-check">
+            <input type="checkbox" id="reg-consent" required />
+            <span>Saya menyetujui <button type="button" class="link-btn inline-link" data-open-legal>Kebijakan Privasi dan Syarat &amp; Ketentuan</button> layanan Blackstone Barbershop</span>
+          </label>
           <div class="status-feedback" id="register-feedback" role="status" aria-live="polite" hidden></div>
           <button type="submit" class="btn btn-primary btn-block" id="btn-register-submit">Daftar &amp; Mulai Reservasi</button>
         </form>
@@ -89,10 +93,15 @@
           <button type="button" class="link-btn" id="btn-show-login">Sudah punya akun? Masuk di sini</button>
         </div>
       </div>
+
+      <div class="auth-support">
+        <span>Butuh bantuan?</span>
+        <a href="https://instagram.com/blackstone.barbershop" target="_blank" rel="noopener noreferrer" class="link-btn">DM Instagram @blackstone.barbershop</a>
+      </div>
     </div>
   </main>
 
-  <!-- APP SHELL (Left Sidebar on Desktop, Bottom Nav on Mobile) -->
+  <!-- APP SHELL -->
   <div id="app-shell" class="app-shell" hidden>
     <aside class="sidebar no-print" aria-label="Menu navigasi">
       <div class="sidebar-brand">
@@ -142,9 +151,9 @@
         <section id="panel-cust-home" class="app-panel" hidden>
           <div class="panel-header">
             <div>
-              <span class="pill-tag">CABANG UTAMA SUDIRMAN TOWER</span>
+              <span class="pill-tag">CABANG POTROBANGSAN · MAGELANG UTARA</span>
               <h1 id="cust-welcome-title">Selamat Datang di Blackstone</h1>
-              <p class="section-sub">Pilih perawatan terbaik di studio kami atau pesan layanan Home Service langsung ke tempat Anda.</p>
+              <p class="section-sub">Potong rambut rapi tanpa antre: On-Site Rp 35.000 · Home Service Rp 50.000.</p>
             </div>
             <button type="button" class="btn btn-primary" data-goto="cust-booking">Buat Reservasi</button>
           </div>
@@ -152,10 +161,13 @@
           <div class="location-hero-card card">
             <div>
               <span class="badge-online">● BUKA SETIAP HARI · 09:00 – 21:00 WIB</span>
-              <h2>Blackstone Barbershop — Sudirman Tower</h2>
-              <p class="section-sub">Jl. Jend. Sudirman Kav. 52–53, Jakarta Selatan · Tersedia layanan In-Store &amp; Home Service area Jakarta.</p>
+              <h2>Blackstone Barbershop — Potrobangsan</h2>
+              <p class="section-sub">Jl. Kapten Suparman, Potrobangsan, Kec. Magelang Utara, Kota Magelang 56116 (Kawasan Kampus Tuguran Untidar)</p>
+              <p class="section-sub">Tersedia layanan In-Store (dengan janji temu) &amp; Home Service area Magelang Utara dan Magelang Tengah.</p>
             </div>
             <div class="location-hero-actions">
+              <a href="https://www.google.com/maps/search/?api=1&amp;query=Jl.+Kapten+Suparman+Potrobangsan+Magelang+Utara" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Lihat Lokasi</a>
+              <a href="https://instagram.com/blackstone.barbershop" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">DM Instagram @blackstone.barbershop</a>
               <button type="button" class="btn btn-outline btn-sm" data-goto="cust-ai">Konsultasi Gaya AI</button>
               <button type="button" class="btn btn-primary btn-sm" data-goto="cust-booking">Pesan Jadwal</button>
             </div>
@@ -164,7 +176,7 @@
           <div class="section-row mt-md">
             <div>
               <h2>Daftar Layanan &amp; Paket</h2>
-              <p class="section-sub">Pilih layanan yang sesuai dengan kebutuhan grooming Anda.</p>
+              <p class="section-sub">Tarif studio transparan tanpa biaya admin tersembunyi. On-Site Rp 35.000 · Home Service Rp 50.000.</p>
             </div>
             <div class="filter-toolbar">
               <div class="pill-group" id="cust-cat-filters">
@@ -191,7 +203,7 @@
           <div class="panel-header">
             <div>
               <h1>Reservasi Jadwal &amp; Pembayaran</h1>
-              <p class="section-sub">Tentukan tipe kunjungan, layanan, jadwal kapster, dan metode pembayaran pilihan Anda.</p>
+              <p class="section-sub">Tentukan tipe kunjungan, perawatan, jadwal kapster, dan metode pembayaran pilihan Anda.</p>
             </div>
           </div>
 
@@ -204,14 +216,14 @@
                     <input type="radio" name="serviceType" value="IN_STORE" checked />
                     <span class="radio-card-body">
                       <strong>Kunjungan ke Studio (In-Store)</strong>
-                      <small>Datang ke cabang Sudirman Tower tanpa biaya transportasi.</small>
+                      <small>Datang ke Jl. Kapten Suparman, Potrobangsan tanpa biaya kunjungan.</small>
                     </span>
                   </label>
                   <label class="radio-card">
                     <input type="radio" name="serviceType" value="HOME_SERVICE" />
                     <span class="radio-card-body">
-                      <strong>Home Service (+Rp 25.000)</strong>
-                      <small>Kapster datang ke rumah, apartemen, atau kantor Anda dengan peralatan steril.</small>
+                      <strong>Home Service (+Rp 15.000)</strong>
+                      <small>Kapster datang ke area Magelang Utara &amp; Magelang Tengah dengan peralatan steril.</small>
                     </span>
                   </label>
                 </div>
@@ -255,13 +267,13 @@
                     <input type="text" id="cust-name" class="input-field" placeholder="Nama lengkap pemesan" required />
                   </div>
                   <div class="form-group">
-                    <label for="cust-phone">Nomor WhatsApp</label>
+                    <label for="cust-phone">Nomor Handphone</label>
                     <input type="tel" id="cust-phone" class="input-field" placeholder="0812xxxxxxxx" required />
                   </div>
                 </div>
                 <div class="form-group mt-sm" id="address-group" hidden>
-                  <label for="cust-address">Alamat Lengkap Home Service</label>
-                  <input type="text" id="cust-address" class="input-field" placeholder="Nama gedung/jalan, nomor unit, dan patokan lokasi" />
+                  <label for="cust-address">Alamat Lengkap Home Service (Magelang Utara / Tengah)</label>
+                  <input type="text" id="cust-address" class="input-field" placeholder="Nama jalan/kos/rumah, nomor kamar/unit, dan patokan lokasi" />
                 </div>
                 <div class="form-group mt-sm">
                   <label for="cust-notes">Catatan Khusus untuk Kapster (Opsional)</label>
@@ -277,7 +289,6 @@
                 <div class="summary-row"><span>Jadwal</span><strong id="summary-schedule">-</strong></div>
                 <div class="summary-row"><span>Subtotal Layanan</span><span id="summary-subtotal">Rp 0</span></div>
                 <div class="summary-row"><span>Biaya Kunjungan</span><span id="summary-transport">Gratis</span></div>
-                <div class="summary-row"><span>Biaya Layanan</span><span id="summary-platform">Rp 2.000</span></div>
                 <div class="summary-row summary-total"><span>Total Pembayaran</span><strong id="summary-total">Rp 0</strong></div>
               </div>
 
@@ -335,6 +346,8 @@
                   <button type="button" class="filter-pill" data-shape="SQUARE">Square (Persegi)</button>
                   <button type="button" class="filter-pill" data-shape="ROUND">Round (Bulat)</button>
                   <button type="button" class="filter-pill" data-shape="DIAMOND">Diamond</button>
+                  <button type="button" class="filter-pill" data-shape="HEART">Heart (Hati)</button>
+                  <button type="button" class="filter-pill" data-shape="OBLONG">Oblong (Lonjong)</button>
                 </div>
               </div>
               <button type="button" class="btn btn-primary btn-block mt-md" id="btn-run-ai-scan">Analisis Gaya Rambut Saya</button>
@@ -363,7 +376,10 @@
               <h2 id="cust-profile-name">-</h2>
               <p class="section-sub" id="cust-profile-phone">-</p>
             </div>
-            <button type="button" class="btn btn-primary btn-sm" data-goto="cust-booking">+ Reservasi Baru</button>
+            <div class="location-hero-actions">
+              <a href="https://instagram.com/blackstone.barbershop" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">DM Instagram @blackstone.barbershop</a>
+              <button type="button" class="btn btn-primary btn-sm" data-goto="cust-booking">+ Reservasi Baru</button>
+            </div>
           </div>
 
           <div class="card mt-md">
@@ -377,9 +393,9 @@
         <section id="panel-barber-dash" class="app-panel" hidden>
           <div class="panel-header">
             <div class="barber-hero-id">
-              <div class="barber-avatar" id="barber-dash-avatar">MV</div>
+              <div class="barber-avatar" id="barber-dash-avatar">BP</div>
               <div>
-                <h1 id="barber-dash-greeting">Halo, Marco!</h1>
+                <h1 id="barber-dash-greeting">Halo, Bima</h1>
                 <p class="badge-online" id="barber-online-status">● Aktif Menerima Pesanan</p>
               </div>
             </div>
@@ -389,7 +405,7 @@
           <div class="gold-hero-card">
             <div class="gold-hero-top">
               <span>RINGKASAN PENDAPATAN SELESAI</span>
-              <span class="gold-hero-badge">OPERASIONAL CABANG</span>
+              <span class="gold-hero-badge">CABANG POTROBANGSAN</span>
             </div>
             <div class="gold-hero-amount" id="barber-dash-revenue">Rp 0</div>
             <div class="gold-hero-stats">
@@ -458,7 +474,7 @@
                 <input type="text" id="pos-cust-name" class="input-field" placeholder="Nama pelanggan" required />
               </div>
               <div class="form-group">
-                <label for="pos-cust-phone">Nomor WhatsApp (Opsional)</label>
+                <label for="pos-cust-phone">Nomor Handphone (Opsional)</label>
                 <input type="tel" id="pos-cust-phone" class="input-field" placeholder="0812xxxxxxxx" />
               </div>
             </div>
@@ -491,7 +507,7 @@
               </div>
             </div>
             <div class="pos-walkin-footer">
-              <div><span class="muted-note">Total tagihan: </span><strong class="gold-text" id="pos-walkin-total">Rp 152.000</strong></div>
+              <div><span class="muted-note">Total tagihan: </span><strong class="gold-text" id="pos-walkin-total">Rp 35.000</strong></div>
               <button type="submit" class="btn btn-primary btn-sm" id="btn-pos-submit">Simpan Transaksi</button>
             </div>
           </form>
@@ -535,7 +551,7 @@
           <div class="print-only-header">
             <div>
               <h1>BLACKSTONE BARBERSHOP — LAPORAN PENJUALAN RESMI</h1>
-              <p>Cabang Utama: Sudirman Tower Jakarta &amp; Layanan Home Service</p>
+              <p>Cabang Potrobangsan, Magelang Utara &amp; Layanan Home Service</p>
             </div>
             <div class="print-meta">
               <p><strong>Periode:</strong> <span id="print-period-label">Semua Waktu</span></p>
@@ -610,7 +626,7 @@
             <div class="card kpi-card">
               <span class="kpi-label">Pendapatan Bersih Outlet</span>
               <strong class="kpi-value" id="kpi-net-revenue">Rp 0</strong>
-              <span class="kpi-sub" id="kpi-platform-fee">Biaya layanan: Rp 0</span>
+              <span class="kpi-sub" id="kpi-net-note">On-Site &amp; Home Service lunas</span>
             </div>
             <div class="card kpi-card">
               <span class="kpi-label">Volume Transaksi</span>
@@ -662,7 +678,7 @@
                     <th>Bayar</th>
                     <th>Status</th>
                     <th class="num">Subtotal</th>
-                    <th class="num">Biaya Lain</th>
+                    <th class="num">Biaya Kunjungan</th>
                     <th class="num">Total</th>
                     <th class="no-print">Struk</th>
                   </tr>
@@ -689,30 +705,41 @@
           </div>
 
           <div class="card profile-summary-card">
-            <div class="barber-avatar" id="barber-profile-initials">MV</div>
+            <div class="barber-avatar" id="barber-profile-initials">BP</div>
             <div style="flex:1">
-              <h2 id="barber-profile-name">Marco Veratti</h2>
-              <p class="section-sub" id="barber-profile-meta">Senior Stylist · Cabang Sudirman Tower · ★ 4.9 (450 ulasan pelanggan)</p>
+              <h2 id="barber-profile-name">Bima Pratama</h2>
+              <p class="section-sub" id="barber-profile-meta">Senior Barber · Cabang Potrobangsan, Magelang Utara · ★ 4.9 (24 ulasan)</p>
             </div>
           </div>
 
           <div class="card mt-md">
-            <h3>Informasi Cabang &amp; Sesi Akun</h3>
+            <h3>Informasi Cabang &amp; Kontak</h3>
             <div class="info-grid mt-sm">
               <div class="info-tile">
                 <span class="muted-note">Lokasi Studio</span>
-                <strong>Sudirman Tower, Jl. Jend. Sudirman Kav. 52–53, Jakarta Selatan</strong>
+                <strong>Jl. Kapten Suparman, Potrobangsan, Kec. Magelang Utara, Kota Magelang 56116 (Kawasan Kampus Tuguran Untidar)</strong>
               </div>
               <div class="info-tile">
-                <span class="muted-note">Jam Operasional</span>
-                <strong>Setiap Hari · 09:00 – 21:00 WIB (In-Store &amp; Home Service)</strong>
+                <span class="muted-note">Jam Operasional &amp; Kontak</span>
+                <strong>Setiap Hari · 09:00 – 21:00 WIB · DM Instagram @blackstone.barbershop</strong>
               </div>
             </div>
             <div class="report-actions mt-md">
+              <a href="https://www.google.com/maps/search/?api=1&amp;query=Jl.+Kapten+Suparman+Potrobangsan+Magelang+Utara" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Lihat Lokasi</a>
+              <a href="https://instagram.com/blackstone.barbershop" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">DM Instagram @blackstone.barbershop</a>
               <button type="button" class="btn btn-primary btn-sm" id="btn-logout-profile">Keluar dari Akun</button>
             </div>
           </div>
         </section>
+
+        <!-- App Shell Footer -->
+        <footer class="shell-footer no-print">
+          <span><strong>Blackstone Barbershop</strong> · Potrobangsan, Magelang Utara (09:00–21:00 WIB)</span>
+          <div class="shell-footer-links">
+            <a href="https://instagram.com/blackstone.barbershop" target="_blank" rel="noopener noreferrer" class="link-btn">DM Instagram @blackstone.barbershop</a>
+            <button type="button" class="link-btn" data-open-legal>Privasi &amp; S&amp;K</button>
+          </div>
+        </footer>
       </main>
     </div>
 
@@ -727,6 +754,9 @@
         <button type="button" class="btn btn-sm btn-ghost" id="btn-close-receipt">Tutup</button>
       </div>
       <div class="receipt-body" id="receipt-modal-body"></div>
+      <div class="receipt-help">
+        Butuh ubah jadwal atau bantuan? <a href="https://instagram.com/blackstone.barbershop" target="_blank" rel="noopener noreferrer" class="link-btn">DM Instagram @blackstone.barbershop</a>
+      </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-sm btn-outline" id="btn-print-receipt">Cetak / Simpan</button>
         <button type="button" class="btn btn-sm btn-primary" id="btn-receipt-ok">Selesai</button>
@@ -734,8 +764,32 @@
     </div>
   </div>
 
+  <!-- Legal Modal (Kebijakan Privasi & Syarat Ketentuan) -->
+  <div class="modal-backdrop no-print" id="legal-modal" hidden role="dialog" aria-modal="true" aria-labelledby="legal-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="legal-modal-title">Kebijakan Privasi &amp; Syarat Ketentuan</h3>
+        <button type="button" class="btn btn-sm btn-ghost" id="btn-close-legal">Tutup</button>
+      </div>
+      <div class="legal-body">
+        <h4>Kebijakan Privasi (Kepatuhan UU PDP)</h4>
+        <p>Data nama, alamat email, nomor handphone, dan alamat <em>home service</em> hanya digunakan secara terbatas untuk proses reservasi, konfirmasi jadwal, dan pelaksanaan layanan Blackstone Barbershop sesuai prinsip perlindungan data pribadi (UU PDP).</p>
+        <h4>Syarat &amp; Ketentuan Layanan</h4>
+        <ul>
+          <li><strong>Batas Keterlambatan:</strong> Toleransi keterlambatan pelanggan untuk sesi studio (In-Store) maksimal <strong>15 menit</strong> dari jadwal yang dipilih.</li>
+          <li><strong>Pembatalan / Ubah Jadwal:</strong> Pengajuan pembatalan atau penjadwalan ulang dilakukan maksimal <strong>1 jam sebelumnya</strong> melalui <strong>DM Instagram @blackstone.barbershop</strong>.</li>
+          <li><strong>Garansi Perapihan Ulang:</strong> Tersedia garansi perapihan ulang apabila hasil potongan belum sesuai kesepakatan konsultasi awal.</li>
+        </ul>
+      </div>
+      <div class="modal-footer">
+        <a href="https://instagram.com/blackstone.barbershop" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline">DM Instagram @blackstone.barbershop</a>
+        <button type="button" class="btn btn-sm btn-primary" id="btn-legal-ok">Mengerti</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast no-print" id="app-toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="app.js?v=5" defer></script>
+  <script src="app.js?v=6" defer></script>
 </body>
 </html>

@@ -1,13 +1,13 @@
-const TRANSPORT_FEE = 25000;
-const PLATFORM_FEE = 2000;
+const TRANSPORT_FEE = 15000;
+const PLATFORM_FEE = 0;
 
 const SERVICES = [
-  { id: 1, name: 'Gentleman Cut', category: 'HAIRCUT', duration: 45, price: 150000 },
-  { id: 2, name: 'Beard Trim & Shape', category: 'SHAVING', duration: 20, price: 50000 },
-  { id: 3, name: 'Pompadour Styling', category: 'TREATMENT', duration: 15, price: 35000 },
-  { id: 4, name: 'Hair Coloring', category: 'COLORING', duration: 60, price: 180000 },
-  { id: 5, name: 'Full Grooming Package', category: 'PACKAGE', duration: 75, price: 225000 },
-  { id: 6, name: 'Executive Fade & Spa', category: 'TREATMENT', duration: 50, price: 175000 }
+  { id: 1, name: 'Potong Rambut Reguler', category: 'HAIRCUT', duration: 30, price: 35000 },
+  { id: 2, name: 'Beard Trim & Shape', category: 'SHAVING', duration: 15, price: 15000 },
+  { id: 3, name: 'Hair Wash & Styling', category: 'TREATMENT', duration: 20, price: 20000 },
+  { id: 4, name: 'Paket Rapi Lengkap', category: 'PACKAGE', duration: 45, price: 45000 },
+  { id: 5, name: 'Basic Hair Coloring', category: 'COLORING', duration: 60, price: 75000 },
+  { id: 6, name: 'Fade & Hair Tonic Treatment', category: 'TREATMENT', duration: 40, price: 40000 }
 ];
 
 const VALID_STATUSES = [
@@ -43,7 +43,7 @@ function calculateBookingPricing(serviceIds, serviceType) {
   const normalizedType = serviceType === 'HOME_SERVICE' ? 'HOME_SERVICE' : 'IN_STORE';
   const transportFee = normalizedType === 'HOME_SERVICE' ? TRANSPORT_FEE : 0;
   const platformFee = PLATFORM_FEE;
-  const price = subtotal + transportFee + platformFee;
+  const price = subtotal + transportFee;
   return {
     serviceIds: chosen,
     serviceNames: serviceList.map(s => s.name).join(' + '),
@@ -55,19 +55,27 @@ function calculateBookingPricing(serviceIds, serviceType) {
   };
 }
 
+// 18 transaksi COMPLETED (11 In-Store x Rp 35.000 = Rp 385.000 + 7 Home Service x Rp 50.000 = Rp 350.000 -> Total Rp 735.000)
 function buildSeedOrders() {
   return [
-    { code: 'BS-261001', date: shiftDate(-6), time: '10:00', customerName: 'Budi Santoso', phone: '+6281311223344', address: 'Cabang Sudirman Tower', notes: 'Classic side part rapi', hairstyle: 'Classic Gentleman Side Part', faceShape: 'OVAL', barberId: 1, serviceIds: [1], serviceType: 'IN_STORE', paymentMethod: 'QRIS', status: 'COMPLETED' },
-    { code: 'BS-261002', date: shiftDate(-5), time: '14:00', customerName: 'Siska Amelia', phone: '+628123456789', address: 'Sudirman Residence Tower B Unit 14A', notes: 'Executive Pompadour', hairstyle: 'Executive Pompadour', faceShape: 'OVAL', barberId: 1, serviceIds: [5], serviceType: 'HOME_SERVICE', paymentMethod: 'QRIS', status: 'COMPLETED', isDemoUserOrder: true },
-    { code: 'BS-261003', date: shiftDate(-4), time: '16:00', customerName: 'Kevin Wijaya', phone: '+6281599887766', address: 'Cabang Sudirman Tower', notes: 'Dark espresso color', hairstyle: 'Ash Tone Color & Full Grooming', faceShape: 'DIAMOND', barberId: 3, serviceIds: [4], serviceType: 'IN_STORE', paymentMethod: 'BANK_TRANSFER_VA', status: 'COMPLETED' },
-    { code: 'BS-261004', date: shiftDate(-3), time: '11:00', customerName: 'Ahmad Fauzi', phone: '+6281700112233', address: 'Cabang Sudirman Tower', notes: 'Beard trim + styling', hairstyle: 'Boxed Beard Trim & Taper', faceShape: 'ROUND', barberId: 3, serviceIds: [2, 3], serviceType: 'IN_STORE', paymentMethod: 'CASH', status: 'COMPLETED' },
-    { code: 'BS-261005', date: shiftDate(-2), time: '15:00', customerName: 'Rizky Ramadhan', phone: '+6281298765432', address: 'Cabang Sudirman Tower', notes: 'Mid skin fade', hairstyle: 'Textured Crop Mid Fade', faceShape: 'SQUARE', barberId: 2, serviceIds: [6], serviceType: 'IN_STORE', paymentMethod: 'EWALLET', status: 'COMPLETED' },
-    { code: 'BS-261006', date: shiftDate(-2), time: '19:00', customerName: 'Daniel Kusuma', phone: '+6281877665544', address: 'SCBD Office Suite Lt. 9', notes: 'Full grooming sebelum dinner', hairstyle: 'Sharp Quiff & Beard Shape', faceShape: 'SQUARE', barberId: 1, serviceIds: [5], serviceType: 'HOME_SERVICE', paymentMethod: 'QRIS', status: 'COMPLETED' },
-    { code: 'BS-261007', date: shiftDate(-1), time: '13:00', customerName: 'Fajar Nugroho', phone: '+6281345678912', address: 'Cabang Sudirman Tower', notes: 'Gentleman cut standar', hairstyle: 'Classic Gentleman Side Part', faceShape: 'OVAL', barberId: 2, serviceIds: [1], serviceType: 'IN_STORE', paymentMethod: 'CASH', status: 'COMPLETED' },
-    { code: 'BS-261008', date: shiftDate(-1), time: '17:00', customerName: 'Bagas Prakoso', phone: '+6281122334455', address: 'Kuningan City Residence', notes: 'Haircut + beard shape', hairstyle: 'High Fade Angular Quiff', faceShape: 'ROUND', barberId: 3, serviceIds: [1, 2], serviceType: 'HOME_SERVICE', paymentMethod: 'COD', status: 'COMPLETED' },
-    { code: 'BS-261009', date: shiftDate(0), time: '10:00', customerName: 'Aditya Mahendra', phone: '+6281266778899', address: 'Cabang Sudirman Tower', notes: 'Walk-in pagi', hairstyle: 'Pompadour Finish & Tonic', faceShape: 'OVAL', barberId: 1, serviceIds: [1, 3], serviceType: 'IN_STORE', paymentMethod: 'QRIS', status: 'COMPLETED' },
-    { code: 'BS-261010', date: shiftDate(0), time: '14:00', customerName: 'Siska Amelia', phone: '+628123456789', address: 'Sudirman Residence Tower B Unit 14A', notes: 'Executive Pompadour (AI Match)', hairstyle: 'Executive Pompadour', faceShape: 'OVAL', barberId: 1, serviceIds: [1], serviceType: 'HOME_SERVICE', paymentMethod: 'QRIS', status: 'BARBER_ASSIGNED', isDemoUserOrder: true },
-    { code: 'BS-261011', date: shiftDate(0), time: '16:00', customerName: 'Hendra Gunawan', phone: '+6281511224466', address: 'Cabang Sudirman Tower', notes: 'Jadwal ulang', hairstyle: null, faceShape: null, barberId: 1, serviceIds: [1], serviceType: 'IN_STORE', paymentMethod: 'CASH', status: 'CANCELLED' }
+    { code: 'BS-261001', date: '2026-10-05', time: '10:00', customerName: 'Pelanggan #01', phone: '+6281200000001', address: 'Cabang Potrobangsan, Magelang Utara', notes: 'Potong rapi bagian samping', hairstyle: 'Classic Gentleman Side Part', faceShape: 'OVAL', barberId: 1, serviceIds: [1], serviceType: 'IN_STORE', paymentMethod: 'QRIS', status: 'COMPLETED' },
+    { code: 'BS-261002', date: '2026-10-12', time: '14:00', customerName: 'Pelanggan #02', phone: '+628123456789', address: 'Potrobangsan, Magelang Utara (Kos Putra Tuguran)', notes: 'Taper fade natural', hairstyle: 'Textured Crop Mid Fade', faceShape: 'SQUARE', barberId: 2, serviceIds: [1], serviceType: 'HOME_SERVICE', paymentMethod: 'QRIS', status: 'COMPLETED', isDemoUserOrder: true },
+    { code: 'BS-261003', date: '2026-10-18', time: '16:00', customerName: 'Pelanggan #03', phone: '+6281200000003', address: 'Cabang Potrobangsan, Magelang Utara', notes: 'Rapikan bagian atas', hairstyle: 'Executive Pompadour', faceShape: 'OVAL', barberId: 1, serviceIds: [1], serviceType: 'IN_STORE', paymentMethod: 'CASH', status: 'COMPLETED' },
+    { code: 'BS-261004', date: '2026-10-24', time: '11:00', customerName: 'Pelanggan #04', phone: '+6281200000004', address: 'Tidar Utara, Magelang Selatan', notes: 'Home service kos mahasiswa', hairstyle: 'High Fade Angular Quiff', faceShape: 'ROUND', barberId: 2, serviceIds: [1], serviceType: 'HOME_SERVICE', paymentMethod: 'EWALLET', status: 'COMPLETED' },
+    { code: 'BS-261005', date: '2026-10-30', time: '15:00', customerName: 'Pelanggan #05', phone: '+6281200000005', address: 'Cabang Potrobangsan, Magelang Utara', notes: 'Comma hair natural', hairstyle: 'Layered Fringe Comma Cut', faceShape: 'HEART', barberId: 3, serviceIds: [1], serviceType: 'IN_STORE', paymentMethod: 'QRIS', status: 'COMPLETED' },
+    { code: 'BS-261006', date: '2026-11-04', time: '13:00', customerName: 'Pelanggan #06', phone: '+6281200000006', address: 'Cabang Potrobangsan, Magelang Utara', notes: 'Two-block rapi untuk kuliah', hairstyle: 'Classic Side Swept Taper', faceShape: 'OBLONG', barberId: 3, serviceIds: [1], serviceType: 'IN_STORE', paymentMethod: 'CASH', status: 'COMPLETED' },
+    { code: 'BS-261007', date: '2026-11-09', time: '17:00', customerName: 'Pelanggan #07', phone: '+6281200000007', address: 'Magelang Tengah, Kota Magelang', notes: 'Mid fade bersih', hairstyle: 'Textured Crop Mid Fade', faceShape: 'SQUARE', barberId: 2, serviceIds: [1], serviceType: 'HOME_SERVICE', paymentMethod: 'BANK_TRANSFER_VA', status: 'COMPLETED' },
+    { code: 'BS-261008', date: '2026-11-15', time: '10:00', customerName: 'Pelanggan #08', phone: '+6281200000008', address: 'Cabang Potrobangsan, Magelang Utara', notes: 'Potong reguler bulanan', hairstyle: 'Classic Gentleman Side Part', faceShape: 'OVAL', barberId: 1, serviceIds: [1], serviceType: 'IN_STORE', paymentMethod: 'QRIS', status: 'COMPLETED' },
+    { code: 'BS-261009', date: '2026-11-21', time: '19:00', customerName: 'Pelanggan #09', phone: '+6281200000009', address: 'Kramat, Magelang Utara', notes: 'Pesan untuk sore/malam', hairstyle: 'Textured Fringe & Layered Cut', faceShape: 'DIAMOND', barberId: 1, serviceIds: [1], serviceType: 'HOME_SERVICE', paymentMethod: 'COD', status: 'COMPLETED' },
+    { code: 'BS-261010', date: '2026-11-27', time: '11:00', customerName: 'Pelanggan #10', phone: '+6281200000010', address: 'Cabang Potrobangsan, Magelang Utara', notes: 'French crop rapi', hairstyle: 'Textured Crop Mid Fade', faceShape: 'SQUARE', barberId: 2, serviceIds: [1], serviceType: 'IN_STORE', paymentMethod: 'CASH', status: 'COMPLETED' },
+    { code: 'BS-261011', date: '2026-12-02', time: '14:00', customerName: 'Pelanggan #11', phone: '+6281200000011', address: 'Cabang Potrobangsan, Magelang Utara', notes: 'Sesuai rekomendasi AI', hairstyle: 'Executive Pompadour', faceShape: 'OVAL', barberId: 1, serviceIds: [1], serviceType: 'IN_STORE', paymentMethod: 'QRIS', status: 'COMPLETED' },
+    { code: 'BS-261012', date: '2026-12-06', time: '15:00', customerName: 'Pelanggan #12', phone: '+6281200000012', address: 'Potrobangsan, Magelang Utara', notes: 'Apartemen/kos dekat kampus', hairstyle: 'Textured Side Fringe', faceShape: 'OBLONG', barberId: 3, serviceIds: [1], serviceType: 'HOME_SERVICE', paymentMethod: 'EWALLET', status: 'COMPLETED' },
+    { code: 'BS-261013', date: '2026-12-10', time: '16:00', customerName: 'Pelanggan #13', phone: '+6281200000013', address: 'Cabang Potrobangsan, Magelang Utara', notes: 'Tipis bagian bawah', hairstyle: 'High Fade Angular Quiff', faceShape: 'ROUND', barberId: 2, serviceIds: [1], serviceType: 'IN_STORE', paymentMethod: 'CASH', status: 'COMPLETED' },
+    { code: 'BS-261014', date: '2026-12-14', time: '13:00', customerName: 'Pelanggan #14', phone: '+628123456789', address: 'Cabang Potrobangsan, Magelang Utara', notes: 'Persiapan wisuda / acara kampus', hairstyle: 'Classic Gentleman Side Part', faceShape: 'OVAL', barberId: 1, serviceIds: [1], serviceType: 'IN_STORE', paymentMethod: 'QRIS', status: 'COMPLETED', isDemoUserOrder: true },
+    { code: 'BS-261015', date: '2026-12-17', time: '19:00', customerName: 'Pelanggan #15', phone: '+6281200000015', address: 'Tidar Utara, Magelang Selatan', notes: 'Home service malam', hairstyle: 'Soft Quiff Side Taper', faceShape: 'HEART', barberId: 3, serviceIds: [1], serviceType: 'HOME_SERVICE', paymentMethod: 'QRIS', status: 'COMPLETED' },
+    { code: 'BS-261016', date: '2026-12-19', time: '10:00', customerName: 'Pelanggan #16', phone: '+6281200000016', address: 'Cabang Potrobangsan, Magelang Utara', notes: 'Potong reguler pagi', hairstyle: 'Classic Gentleman Side Part', faceShape: 'OVAL', barberId: 1, serviceIds: [1], serviceType: 'IN_STORE', paymentMethod: 'CASH', status: 'COMPLETED' },
+    { code: 'BS-261017', date: '2026-12-20', time: '14:00', customerName: 'Pelanggan #17', phone: '+6281200000017', address: 'Magelang Tengah, Kota Magelang', notes: 'Rumah dekat alun-alun', hairstyle: 'Textured Fringe & Layered Cut', faceShape: 'DIAMOND', barberId: 2, serviceIds: [1], serviceType: 'HOME_SERVICE', paymentMethod: 'EWALLET', status: 'COMPLETED' },
+    { code: 'BS-261018', date: '2026-12-21', time: '16:00', customerName: 'Pelanggan #18', phone: '+6281200000018', address: 'Cabang Potrobangsan, Magelang Utara', notes: 'Rapikan bagian belakang', hairstyle: 'Textured Crop Mid Fade', faceShape: 'SQUARE', barberId: 1, serviceIds: [1], serviceType: 'IN_STORE', paymentMethod: 'QRIS', status: 'COMPLETED' }
   ];
 }
 
