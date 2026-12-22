@@ -26,7 +26,7 @@ for (const file of filesToCheck) {
   execFileSync(process.execPath, ['--check', file], { stdio: 'inherit' });
 }
 
-for (const requiredFile of ['index.html', 'styles.css', 'app.js', 'vercel.json', 'config/database.js', 'config/initDb.js']) {
+for (const requiredFile of ['index.html', 'styles.css', 'app.js', 'vercel.json', 'assets/logo-blackstone.png', 'config/database.js', 'config/initDb.js']) {
   if (!fs.existsSync(path.join(rootDir, requiredFile))) {
     throw new Error(`Required file missing: ${requiredFile}`);
   }

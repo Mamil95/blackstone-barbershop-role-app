@@ -147,15 +147,25 @@ h3 { font-size: 1.04rem; font-weight: 700; }
 }
 
 .auth-logo {
-  width: 72px;
-  height: 72px;
+  width: 80px;
+  height: 80px;
   margin: 0 auto 18px;
+  padding: 6px;
   border-radius: 22px;
-  background: var(--gold);
-  color: #000000;
+  background: #FFFFFF;
+  border: 2px solid var(--gold);
   display: grid;
   place-items: center;
-  box-shadow: 0 8px 24px rgba(229, 169, 60, 0.3);
+  box-shadow: 0 10px 26px rgba(229, 169, 60, 0.25);
+}
+
+.auth-logo img,
+.brand-mark img,
+.brand-mark-sm img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
 }
 
 .auth-brand h1 {
@@ -258,11 +268,12 @@ h3 { font-size: 1.04rem; font-weight: 700; }
 }
 
 .brand-mark {
-  width: 44px;
-  height: 44px;
+  width: 46px;
+  height: 46px;
+  padding: 4px;
   border-radius: 12px;
-  background: var(--gold);
-  color: #000000;
+  background: #FFFFFF;
+  border: 1.5px solid var(--gold);
   display: grid;
   place-items: center;
   flex-shrink: 0;
@@ -376,11 +387,12 @@ h3 { font-size: 1.04rem; font-weight: 700; }
 }
 
 .brand-mark-sm {
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
+  padding: 3px;
   border-radius: 8px;
-  background: var(--gold);
-  color: #000000;
+  background: #FFFFFF;
+  border: 1.5px solid var(--gold);
   display: grid;
   place-items: center;
 }
@@ -928,10 +940,44 @@ h3 { font-size: 1.04rem; font-weight: 700; }
   .slots-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
+.receipt-kop {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  background: #FFFFFF;
+  color: #0F172A;
+  border: 1px solid var(--border-gold);
+}
+
+.receipt-kop img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.receipt-kop strong {
+  display: block;
+  font-size: 0.9rem;
+  letter-spacing: 0.05em;
+  color: #0F172A;
+}
+
+.receipt-kop small {
+  display: block;
+  font-size: 0.74rem;
+  color: #475569;
+  line-height: 1.35;
+}
+
 /* Official PDF Print Format */
 @media print {
   body { background: #FFFFFF !important; color: #111827 !important; font-size: 10.5pt; }
   .no-print, .sidebar, .mobile-topbar, .bottom-nav, .auth-shell { display: none !important; }
+  body:not(.printing-receipt) #receipt-modal { display: none !important; }
   body.printing-receipt .app-shell { display: none !important; }
   body.printing-receipt #receipt-modal {
     display: block !important;
@@ -945,9 +991,19 @@ h3 { font-size: 1.04rem; font-weight: 700; }
     border: 1px solid #D1D5DB !important;
     max-width: 100% !important;
   }
+  body.printing-receipt #receipt-modal .receipt-kop {
+    border: 1px solid #111827 !important;
+  }
   body.printing-receipt #receipt-modal .receipt-body {
     background: #FFFFFF !important;
     border-color: #9CA3AF !important;
+    color: #111827 !important;
+  }
+  body.printing-receipt #receipt-modal .gold-text,
+  body.printing-receipt #receipt-modal .code-pill,
+  body.printing-receipt #receipt-modal .muted-note,
+  body.printing-receipt #receipt-modal .receipt-help {
+    color: #111827 !important;
   }
   body.printing-receipt #receipt-modal .modal-footer,
   body.printing-receipt #receipt-modal #btn-close-receipt {
@@ -961,10 +1017,13 @@ h3 { font-size: 1.04rem; font-weight: 700; }
   .progress-track { background: #E5E7EB !important; }
   .progress-fill { background: #B45309 !important; }
   .status-pill { border: 1px solid #9CA3AF !important; background: #F3F4F6 !important; color: #111827 !important; }
-  .print-only-header { display: flex !important; justify-content: space-between; border-bottom: 2px solid #111827; padding-bottom: 10px; margin-bottom: 14px; }
-  .print-only-header h1 { font-size: 14pt; color: #111827; }
-  .print-only-header p { margin: 2px 0; font-size: 9pt; color: #374151; }
-  .print-meta { text-align: right; }
+  .print-only-header { display: flex !important; justify-content: space-between; align-items: center; gap: 16px; border-bottom: 2px solid #111827; padding-bottom: 12px; margin-bottom: 16px; }
+  .print-kop-brand { display: flex !important; align-items: center; gap: 12px; }
+  .print-kop-logo { width: 58px; height: 58px; object-fit: contain; flex-shrink: 0; }
+  .print-only-header h1 { font-size: 14pt; color: #111827; letter-spacing: 0.04em; }
+  .print-kop-sub { font-weight: 700; color: #111827 !important; }
+  .print-only-header p { margin: 2px 0; font-size: 8.8pt; color: #374151; }
+  .print-meta { text-align: right; flex-shrink: 0; }
   .print-only-footer { display: flex !important; justify-content: space-between; margin-top: 28px; page-break-inside: avoid; }
   .print-only-footer > div { width: 42%; text-align: center; font-size: 9pt; }
   .signature-line { margin-top: 48px; border-top: 1px solid #111827; }
